@@ -3,7 +3,7 @@
   "kind": "Task",
   "id": "TASK-07",
   "name": "Surgical OOXML package rewrite and Importer ID column provisioning",
-  "status": "pending",
+  "status": "done",
   "createdAt": "2026-08-10",
   "updatedAt": "2026-08-10",
   "workItem": "WI-workbook-model",

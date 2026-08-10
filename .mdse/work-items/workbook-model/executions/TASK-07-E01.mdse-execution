@@ -1,0 +1,101 @@
+{
+  "mdse": "2.2",
+  "kind": "Execution",
+  "id": "TASK-07-E01",
+  "name": "Execution of TASK-07",
+  "status": "succeeded",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "task": "TASK-07",
+  "attempt": 1,
+  "participants": [
+    { "actor": "agent-claude-code", "roles": ["performer"], "session": "94cef006" },
+    { "actor": "person-victor", "roles": ["initiator"] }
+  ],
+  "startedAt": "2026-08-10",
+  "completedAt": "2026-08-10",
+  "summary": "Implemented locate_parts and rewrite_package (DEC-01's byte-preservation primitive) and provision_id_column on top of it, appending the Importer ID column to tbl_Transactions. Provisioning the demo fixture changes exactly 2 of 126 parts; every chart, ctrlProps, sharedStrings, metadata and calcChain part is byte-identical; all 15 sheets, every calculated column's formula, both array formulas and all 128 named ranges survive. Already-present is a strict byte-for-byte no-op; an unwritable workbook raises before any backup; a successful write backs up, rewrites to a temp file, then os.replace()s atomically. tests/fixtures/variants.py switched onto the production locate_parts/rewrite_package per DEC-06.",
+  "commits": [
+    {
+      "hash": "53cba11",
+      "message": "feat(workbook-model): surgical OOXML package rewrite and Importer ID column provisioning (REQ-02, REQ-04)",
+      "type": "feat"
+    }
+  ],
+  "filesChanged": [
+    { "path": "src/pfti/workbook/__init__.py", "action": "create" },
+    { "path": "src/pfti/workbook/writer/__init__.py", "action": "create" },
+    { "path": "src/pfti/workbook/writer/package.py", "action": "create" },
+    { "path": "src/pfti/workbook/writer/id_column.py", "action": "create" },
+    { "path": "src/pfti/cli.py", "action": "modify" },
+    { "path": "tests/test_id_column.py", "action": "create" },
+    { "path": "tests/test_workbook_integrity.py", "action": "create" },
+    { "path": "tests/fixtures/variants.py", "action": "modify" }
+  ],
+  "testing": {
+    "approach": "test-after",
+    "testsAdded": [
+      "test_has_id_column_is_false_on_the_unmodified_fixture",
+      "test_checking_for_the_column_does_not_modify_the_file",
+      "test_provisioning_adds_the_column_to_the_table",
+      "test_the_new_column_id_is_one_more_than_the_previous_max",
+      "test_the_table_and_autofilter_ranges_both_widen_by_one_column",
+      "test_header_cell_is_added_reusing_the_neighbours_style",
+      "test_no_pre_existing_data_row_gains_a_value_in_the_new_column",
+      "test_provisioning_returns_the_backup_path_it_took",
+      "test_provisioning_twice_leaves_the_file_byte_for_byte_identical",
+      "test_provisioning_an_already_provisioned_workbook_takes_no_backup",
+      "test_an_unwritable_workbook_raises_workbook_not_writable",
+      "test_an_unwritable_workbook_is_left_unchanged",
+      "test_an_unwritable_workbook_takes_no_backup",
+      "test_no_temporary_file_is_left_behind_after_a_successful_run",
+      "test_init_id_column_cli_reports_success",
+      "test_init_id_column_cli_reports_write_failure",
+      "test_locate_parts_resolves_the_transactions_sheet_and_table",
+      "test_locate_parts_hard_codes_no_part_filename",
+      "test_locate_parts_raises_for_an_unknown_table",
+      "test_rewrite_package_preserves_untouched_parts_byte_for_byte",
+      "test_rewrite_package_preserves_part_order_and_compression",
+      "test_rewrite_package_raises_when_a_named_part_is_absent",
+      "test_provisioning_the_fixture_changes_exactly_two_of_its_126_parts",
+      "test_shared_and_chart_and_control_parts_are_byte_identical_after_provisioning",
+      "test_all_fifteen_sheets_survive_with_original_visibility",
+      "test_calculated_columns_still_hold_formulas_not_literals",
+      "test_the_two_array_formula_columns_are_still_array_formulas",
+      "test_every_named_range_still_resolves"
+    ],
+    "passed": 108,
+    "failed": 0,
+    "skipped": 0
+  },
+  "implementationDeviations": [],
+  "difficulties": [
+    {
+      "issue": "openpyxl's own font/fill comparison for two cells with the same style index reported them as unequal (theme colour resolved with a slightly different Color object identity), which would have made the header-cell style test flaky evidence for DEC-05's actual claim.",
+      "resolution": "Compared the cells' internal _style index directly instead — DEC-05 says the new cell reuses N15's style *index* (the XML s= attribute), which is what the production code actually does, so asserting that directly is both simpler and more precise than comparing derived Font/Fill objects."
+    },
+    {
+      "issue": "openpyxl's DefinedName.destinations raises AttributeError for any name using a structured table reference (e.g. tbl_Assets[Category]) — confirmed this also happens on the untouched original fixture, so it is a pre-existing library limitation, not something the rewrite broke.",
+      "resolution": "Asserted named-range integrity by comparing each name's raw formula text (attr_text) before and after, which proves nothing about any name's definition changed without depending on openpyxl's broken resolver for structured references."
+    },
+    {
+      "issue": "A first version of the 'no leftover temp file' test compared the full contents of the workbook's directory, which also holds the isolated_environment fixture's env/cwd/home subdirectories and the backups/ directory created by provisioning them all in the same tmp_path.",
+      "resolution": "Narrowed the check to glob only for the '.{filename}.*' temp-file naming pattern tempfile.mkstemp produces, which is what DC-010 is actually asserting."
+    }
+  ],
+  "doneCriteria": [
+    { "id": "DC-01", "met": true },
+    { "id": "DC-02", "met": true },
+    { "id": "DC-03", "met": true },
+    { "id": "DC-04", "met": true },
+    { "id": "DC-05", "met": true },
+    { "id": "DC-06", "met": true },
+    { "id": "DC-07", "met": true },
+    { "id": "DC-08", "met": true },
+    { "id": "DC-09", "met": true },
+    { "id": "DC-010", "met": true },
+    { "id": "DC-011", "met": true }
+  ],
+  "notes": "rewrite_package's signature gained an optional keyword-only 'drop' collection beyond the design's 3-positional-arg internalInterface, used only by the test-fixture variant builder's 'missing table' case; production code (id_column.py) never passes it. Added rather than duplicating a second rewriter, in the spirit of the design's own stated purpose for rewrite_package: 'the byte-preservation guarantee, isolated in one place.'"
+}

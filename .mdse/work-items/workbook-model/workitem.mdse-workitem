@@ -79,7 +79,8 @@
     "TASK-02-E01",
     "TASK-03-E01",
     "TASK-04-E01",
-    "TASK-06-E01"
+    "TASK-06-E01",
+    "TASK-07-E01"
   ],
   "methods": [
     "VM-01",
