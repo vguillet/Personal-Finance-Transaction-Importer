@@ -1,0 +1,63 @@
+{
+  "mdse": "2.2",
+  "kind": "Execution",
+  "id": "TASK-04-E01",
+  "name": "Execution of TASK-04",
+  "status": "succeeded",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "task": "TASK-04",
+  "attempt": 1,
+  "participants": [
+    { "actor": "agent-claude-code", "roles": ["performer"], "session": "94cef006" },
+    { "actor": "person-victor", "roles": ["initiator"] }
+  ],
+  "startedAt": "2026-08-10",
+  "completedAt": "2026-08-10",
+  "summary": "Implemented read_transactions and read_workbook. Column positions resolve from the table's own column order rather than hard-coded letters. A non-date Date cell is reported as an unreadable-value ReadIssue and the row skipped; every other row still reads. An empty Budget Position cell reads as None. openpyxl is opened data_only with save() never called anywhere in the module, verified against the demo fixture producing exactly 959 transactions.",
+  "commits": [
+    {
+      "hash": "5647a21",
+      "message": "feat(workbook-model): transaction reader (REQ-01)",
+      "type": "feat"
+    }
+  ],
+  "filesChanged": [
+    { "path": "src/pfti/reader.py", "action": "create" },
+    { "path": "tests/test_workbook_reader.py", "action": "create" }
+  ],
+  "testing": {
+    "approach": "test-after",
+    "testsAdded": [
+      "test_read_workbook_yields_exactly_959_transactions",
+      "test_a_spot_checked_row_matches_the_fixture_exactly",
+      "test_read_transactions_directly_against_ws_and_table",
+      "test_empty_table_yields_zero_transactions_without_raising",
+      "test_a_row_with_an_empty_budget_position_reads_as_none",
+      "test_a_non_date_cell_is_reported_and_reading_continues",
+      "test_reading_leaves_the_file_byte_for_byte_unchanged",
+      "test_reader_module_never_calls_openpyxl_save"
+    ],
+    "passed": 80,
+    "failed": 0,
+    "skipped": 0
+  },
+  "implementationDeviations": [],
+  "difficulties": [
+    {
+      "issue": "The design's read_workbook signature lists 'check_structure passed' as a precondition, which could be read either as read_workbook calling check_structure itself or as the caller's responsibility.",
+      "resolution": "Read it as the caller's responsibility, matching the dataFlow ordering ('StructureCheck.check_structure() gates the run' as a separate step before the reader steps) and documented that explicitly on read_workbook's docstring so TASK-05's pfti read wiring keeps calling check_structure first."
+    }
+  ],
+  "doneCriteria": [
+    { "id": "DC-01", "met": true },
+    { "id": "DC-02", "met": true },
+    { "id": "DC-03", "met": true },
+    { "id": "DC-04", "met": true },
+    { "id": "DC-05", "met": true },
+    { "id": "DC-06", "met": true },
+    { "id": "DC-07", "met": true }
+  ],
+  "notes": "read_workbook currently returns transactions and issues only; accounts and budget_positions stay at their default empty vocabularies until TASK-05 populates them, per that task's declared 'modify' action on this same file."
+}

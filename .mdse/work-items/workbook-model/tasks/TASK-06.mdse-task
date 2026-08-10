@@ -3,7 +3,7 @@
   "kind": "Task",
   "id": "TASK-06",
   "name": "Workbook backup",
-  "status": "pending",
+  "status": "done",
   "createdAt": "2026-08-10",
   "updatedAt": "2026-08-10",
   "workItem": "WI-workbook-model",

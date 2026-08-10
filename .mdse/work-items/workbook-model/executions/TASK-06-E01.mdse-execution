@@ -1,0 +1,57 @@
+{
+  "mdse": "2.2",
+  "kind": "Execution",
+  "id": "TASK-06-E01",
+  "name": "Execution of TASK-06",
+  "status": "succeeded",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "task": "TASK-06",
+  "attempt": 1,
+  "participants": [
+    { "actor": "agent-claude-code", "roles": ["performer"], "session": "94cef006" },
+    { "actor": "person-victor", "roles": ["initiator"] }
+  ],
+  "startedAt": "2026-08-10",
+  "completedAt": "2026-08-10",
+  "summary": "Implemented create_backup: copies the workbook into backup_dir as <stem>.<YYYYMMDD-HHMMSS>.xlsx, creating the directory if absent. Raises BackupFailed naming the directory and reason when the directory cannot be created or written to, before the workbook copy is attempted. A numeric suffix is appended only when the plain timestamped name already exists, so same-second backups do not collide.",
+  "commits": [
+    {
+      "hash": "ca5d617",
+      "message": "feat(workbook-model): workbook backup (REQ-05)",
+      "type": "feat"
+    }
+  ],
+  "filesChanged": [
+    { "path": "src/pfti/backup.py", "action": "create" },
+    { "path": "tests/test_backup.py", "action": "create" }
+  ],
+  "testing": {
+    "approach": "test-after",
+    "testsAdded": [
+      "test_backup_is_named_stem_timestamp_suffix",
+      "test_backup_content_is_byte_for_byte_identical",
+      "test_create_backup_returns_the_destination_path",
+      "test_backup_directory_is_created_if_absent",
+      "test_unwritable_backup_directory_raises_backup_failed",
+      "test_failed_backup_leaves_the_workbook_untouched",
+      "test_backup_dir_that_is_actually_a_file_raises_backup_failed",
+      "test_two_backups_in_the_same_second_do_not_overwrite_one_another",
+      "test_a_third_same_second_backup_also_gets_a_distinct_name"
+    ],
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0
+  },
+  "implementationDeviations": [],
+  "difficulties": [],
+  "doneCriteria": [
+    { "id": "DC-01", "met": true },
+    { "id": "DC-02", "met": true },
+    { "id": "DC-03", "met": true },
+    { "id": "DC-04", "met": true },
+    { "id": "DC-05", "met": true }
+  ],
+  "notes": "AC-02 ('no backup when nothing was written') is a property of create_backup's callers, not of create_backup itself, which has no opinion on when it is invoked — noted in the test file rather than asserted there, since TASK-07's id-column provisioner is the actual caller that must honour it."
+}
