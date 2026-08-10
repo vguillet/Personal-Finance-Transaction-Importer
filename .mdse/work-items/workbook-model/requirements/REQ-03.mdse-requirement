@@ -3,7 +3,7 @@
   "kind": "Requirement",
   "id": "REQ-03",
   "name": "Stable identity for every transaction",
-  "status": "draft",
+  "status": "verified",
   "createdAt": "2026-08-10",
   "updatedAt": "2026-08-10",
   "workItem": "WI-workbook-model",
@@ -11,7 +11,9 @@
   "statement": "The importer SHALL expose a stable identity for every transaction it reads — the importer ID where the row carries one, and otherwise a deterministic identity derived from the row's date, amount, details and account.",
   "rationale": "Rows the user typed by hand will never carry an importer ID, so identity cannot depend on the ID column alone. A derived identity lets reconciliation reason about manual rows too, and determinism is what makes the same row match itself across runs.",
   "priority": "must",
-  "userStories": ["US-02"],
+  "userStories": [
+    "US-02"
+  ],
   "acceptanceCriteria": [
     {
       "id": "AC-01",
@@ -49,5 +51,7 @@
       "then": "the importer SHALL still produce a deterministic identity from the fields present and SHALL flag the row as having incomplete identity inputs"
     }
   ],
-  "verifiedBy": ["VM-03"]
+  "verifiedBy": [
+    "VM-03"
+  ]
 }

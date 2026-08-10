@@ -3,7 +3,7 @@
   "kind": "Requirement",
   "id": "REQ-07",
   "name": "Read the budget position vocabulary",
-  "status": "draft",
+  "status": "verified",
   "createdAt": "2026-08-10",
   "updatedAt": "2026-08-10",
   "workItem": "WI-workbook-model",
@@ -11,7 +11,9 @@
   "statement": "The importer SHALL read the set of budget positions the workbook recognises, grouped by budget type — income, expenses, savings and debt — and recording each position's budget category.",
   "rationale": "Budget Position is the second controlled vocabulary, and the workbook derives Budget Category from it by lookup. Rule-based classification, which assigns a budget position to an imported transaction, has nothing valid to assign until this vocabulary can be read.",
   "priority": "must",
-  "userStories": ["US-03"],
+  "userStories": [
+    "US-03"
+  ],
   "acceptanceCriteria": [
     {
       "id": "AC-01",
@@ -35,5 +37,7 @@
       "then": "both entries SHALL be retained, distinguished by budget type, rather than one overwriting the other"
     }
   ],
-  "verifiedBy": ["VM-07"]
+  "verifiedBy": [
+    "VM-07"
+  ]
 }

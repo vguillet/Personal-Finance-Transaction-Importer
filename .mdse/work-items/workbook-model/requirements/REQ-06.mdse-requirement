@@ -3,7 +3,7 @@
   "kind": "Requirement",
   "id": "REQ-06",
   "name": "Read the account vocabulary",
-  "status": "draft",
+  "status": "verified",
   "createdAt": "2026-08-10",
   "updatedAt": "2026-08-10",
   "workItem": "WI-workbook-model",
@@ -11,7 +11,9 @@
   "statement": "The importer SHALL read the set of accounts the workbook recognises, distinguishing assets from liabilities and recording each account's category.",
   "rationale": "The Account column is a controlled vocabulary, not free text — a row naming an unknown account produces calculated columns Excel cannot resolve. Reading the vocabulary is what lets the importer warn that a source's account has no home in the workbook.",
   "priority": "must",
-  "userStories": ["US-03"],
+  "userStories": [
+    "US-03"
+  ],
   "acceptanceCriteria": [
     {
       "id": "AC-01",
@@ -35,5 +37,7 @@
       "then": "the vocabulary SHALL be empty and the importer SHALL NOT raise an error"
     }
   ],
-  "verifiedBy": ["VM-06"]
+  "verifiedBy": [
+    "VM-06"
+  ]
 }

@@ -1,0 +1,145 @@
+{
+  "mdse": "2.2",
+  "kind": "Verification",
+  "id": "VER-01",
+  "name": "Workbook model verification",
+  "status": "pass",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "requirements": [
+    "REQ-01", "REQ-02", "REQ-03", "REQ-04", "REQ-05", "REQ-06", "REQ-07", "REQ-08", "REQ-09"
+  ],
+  "executions": [
+    "TASK-01-E01", "TASK-02-E01", "TASK-03-E01", "TASK-04-E01",
+    "TASK-05-E01", "TASK-06-E01", "TASK-07-E01"
+  ],
+  "testRun": {
+    "runner": "pytest",
+    "command": "pytest",
+    "passed": 122,
+    "failed": 0,
+    "skipped": 0,
+    "durationSeconds": 55.3
+  },
+  "results": [
+    {
+      "requirement": "REQ-01",
+      "result": "pass",
+      "methods": ["VM-01"],
+      "acceptanceCriteria": [
+        { "id": "AC-01", "covered": true, "test": "test_read_workbook_yields_exactly_959_transactions" },
+        { "id": "AC-02", "covered": true, "test": "test_empty_table_yields_zero_transactions_without_raising" },
+        { "id": "AC-03", "covered": true, "test": "test_a_row_with_an_empty_budget_position_reads_as_none" },
+        { "id": "AC-04", "covered": true, "test": "test_a_non_date_cell_is_reported_and_reading_continues" }
+      ]
+    },
+    {
+      "requirement": "REQ-02",
+      "result": "pass",
+      "methods": ["VM-02"],
+      "acceptanceCriteria": [
+        { "id": "AC-01", "covered": true, "test": "test_provisioning_adds_the_column_to_the_table" },
+        { "id": "AC-02", "covered": true, "test": "test_provisioning_twice_leaves_the_file_byte_for_byte_identical" },
+        { "id": "AC-03", "covered": true, "test": "test_an_unwritable_workbook_raises_workbook_not_writable" }
+      ]
+    },
+    {
+      "requirement": "REQ-03",
+      "result": "pass",
+      "methods": ["VM-03"],
+      "acceptanceCriteria": [
+        { "id": "AC-01", "covered": true, "test": "test_a_row_with_an_importer_id_uses_it_verbatim" },
+        { "id": "AC-02", "covered": true, "test": "test_derive_identity_is_deterministic" },
+        { "id": "AC-03", "covered": true, "test": "test_two_identical_rows_are_both_returned_and_flagged_as_a_collision" },
+        { "id": "AC-04", "covered": true, "test": "test_surrounding_and_repeated_internal_whitespace_does_not_change_identity" },
+        { "id": "AC-05", "covered": true, "test": "test_an_empty_account_still_derives_deterministically_and_is_flagged" }
+      ]
+    },
+    {
+      "requirement": "REQ-04",
+      "result": "pass",
+      "methods": ["VM-04", "VM-09"],
+      "acceptanceCriteria": [
+        { "id": "AC-01", "covered": true, "test": "test_reading_leaves_the_file_byte_for_byte_unchanged" },
+        { "id": "AC-02", "covered": true, "test": "test_all_fifteen_sheets_survive_with_original_visibility, test_calculated_columns_still_hold_formulas_not_literals, test_the_two_array_formula_columns_are_still_array_formulas, test_every_named_range_still_resolves" },
+        { "id": "AC-03", "covered": true, "test": "test_provisioning_the_fixture_changes_exactly_two_of_its_126_parts", "note": "No API exists to target a cell outside the ID column, so 'the operation fails' is demonstrated architecturally (only 2 of 126 parts ever change) rather than by exercising a rejected write." }
+      ]
+    },
+    {
+      "requirement": "REQ-05",
+      "result": "pass",
+      "methods": ["VM-05"],
+      "acceptanceCriteria": [
+        { "id": "AC-01", "covered": true, "test": "test_backup_content_is_byte_for_byte_identical" },
+        { "id": "AC-02", "covered": true, "test": "test_provisioning_an_already_provisioned_workbook_takes_no_backup", "note": "Lives in tests/test_id_column.py (the actual caller), not tests/test_backup.py — VM-05's own command does not select it." },
+        { "id": "AC-03", "covered": true, "test": "test_unwritable_backup_directory_raises_backup_failed" }
+      ]
+    },
+    {
+      "requirement": "REQ-06",
+      "result": "pass",
+      "methods": ["VM-06"],
+      "acceptanceCriteria": [
+        { "id": "AC-01", "covered": true, "test": "test_every_declared_account_is_present_with_category_and_kind" },
+        { "id": "AC-02", "covered": true, "test": "test_an_unrecognised_account_name_answers_false" },
+        { "id": "AC-03", "covered": true, "test": "test_empty_asset_and_liability_tables_yield_an_empty_vocabulary_without_raising", "note": "VM-06's command is 'pytest tests/test_vocabularies.py -k account', which does not select this test (its name has no 'account' substring)." }
+      ]
+    },
+    {
+      "requirement": "REQ-07",
+      "result": "pass",
+      "methods": ["VM-07"],
+      "acceptanceCriteria": [
+        { "id": "AC-01", "covered": true, "test": "test_every_declared_position_is_present_with_type_and_category", "note": "VM-07's command is 'pytest tests/test_vocabularies.py -k budget', which does not select this test (its name has no 'budget' substring)." },
+        { "id": "AC-02", "covered": true, "test": "test_an_unrecognised_position_name_answers_false" },
+        { "id": "AC-03", "covered": true, "test": "test_a_name_repeated_under_two_budget_types_is_retained_as_two_entries" }
+      ]
+    },
+    {
+      "requirement": "REQ-08",
+      "result": "pass",
+      "methods": ["VM-08"],
+      "acceptanceCriteria": [
+        { "id": "AC-01", "covered": true, "test": "test_the_demo_fixture_passes" },
+        { "id": "AC-02", "covered": true, "test": "test_a_workbook_without_the_transactions_table_fails_naming_it" },
+        { "id": "AC-03", "covered": true, "test": "test_a_workbook_missing_the_account_column_fails_naming_it" },
+        { "id": "AC-04", "covered": true, "test": "test_an_extra_unknown_column_does_not_fail_the_check" }
+      ]
+    },
+    {
+      "requirement": "REQ-09",
+      "result": "pass",
+      "methods": ["VM-08"],
+      "acceptanceCriteria": [
+        { "id": "AC-01", "covered": true, "test": "test_configured_path_naming_an_existing_file_is_used" },
+        { "id": "AC-02", "covered": true, "test": "test_missing_workbook_reports_the_path_it_tried" },
+        { "id": "AC-03", "covered": true, "test": "test_no_configuration_anywhere_names_every_path_searched" }
+      ]
+    }
+  ],
+  "deviationReview": [
+    { "execution": "TASK-01-E01", "summary": "Rule 3 — added tests/test_fixtures.py beyond declared files to cover DC-07/DC-08", "state": "resolved" },
+    { "execution": "TASK-01-E01", "summary": "Rule 3 — extended .gitignore for build artefacts, .DS_Store and pfti.toml", "state": "resolved" },
+    { "execution": "TASK-01-E01", "summary": "Rule 3 — committed pre-existing scaffolding before task work; branched off main", "state": "resolved" },
+    { "execution": "TASK-02-E01", "summary": "Rule 3 — suppressed openpyxl UserWarnings during read-only loads", "state": "resolved" },
+    { "execution": "TASK-05-E01", "summary": "Rule 3, specGap — account name collision across tbl_Assets/tbl_Liabilities resolved as first-declaration-wins; design's read_account_vocabulary signature has no issues channel to report the ambiguity DEC-04 flags", "state": "accepted" }
+  ],
+  "evidence": [
+    { "kind": "constraint-compliance-check", "reference": "CON-01", "description": "Respected — explicitly scopes in reading tbl_Transactions, both vocabularies, ID-column provisioning and identity derivation, matching what was built." },
+    { "kind": "constraint-compliance-check", "reference": "CON-02", "description": "Respected — no .save() call anywhere in src/pfti/ (grepped); the only write path is provision_id_column, which never touches a data row." },
+    { "kind": "constraint-compliance-check", "reference": "CON-03", "description": "Respected — assign_identities reports collisions, never merges or matches rows." },
+    { "kind": "constraint-compliance-check", "reference": "CON-04", "description": "Respected — no rule-based classification logic exists; budget positions are read as declared, never assigned." },
+    { "kind": "constraint-compliance-check", "reference": "CON-05", "description": "Respected — only the two controlled-vocabulary tables (Category+Name columns) are read from Net Worth/Budget sheets, per CON-01's explicit carve-out; no balance, valuation, dashboard or hidden-calc-sheet data is read." },
+    { "kind": "constraint-compliance-check", "reference": "CON-06", "description": "Respected — no currency field anywhere in the canonical model." },
+    { "kind": "constraint-compliance-check", "reference": "CON-07", "description": "Respected — test_calculated_columns_still_hold_formulas_not_literals and test_the_two_array_formula_columns_are_still_array_formulas both pass." },
+    { "kind": "constraint-compliance-check", "reference": "CON-08", "description": "Respected — conftest.py's autouse isolated_environment fixture redirects $PFTI_CONFIG, $HOME and cwd into tmp_path for every test." }
+  ],
+  "warnings": [
+    "VM-09 (Excel inspection, manual) has not yet been performed. REQ-04's automated evidence (VM-04, 12/12 passing) already demonstrates every testable pass criterion; VM-09 is corroborating real-Excel confirmation, not the sole evidence, so this is a warning rather than a failure.",
+    "VM-05's command ('pytest tests/test_backup.py') does not select the test covering REQ-05 AC-02 ('no backup when nothing was written') — that behavior is actually tested in tests/test_id_column.py, since create_backup itself has no opinion on when it's called; only its caller (provision_id_column) does.",
+    "VM-06's command ('pytest tests/test_vocabularies.py -k account') does not select the test covering REQ-06 AC-03 (empty vocabulary) — the test's name has no 'account' substring.",
+    "VM-07's command ('pytest tests/test_vocabularies.py -k budget') does not select the test covering REQ-07 AC-01 (every declared position present) — the test's name has no 'budget' substring.",
+    "Two implementationDeviations carry specGap: true (TASK-01, TASK-05) and have not yet been addressed by /mdse:self-improve."
+  ]
+}

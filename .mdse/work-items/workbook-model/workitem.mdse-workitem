@@ -3,7 +3,7 @@
   "kind": "WorkItem",
   "id": "WI-workbook-model",
   "name": "Workbook model",
-  "status": "implemented",
+  "status": "verified",
   "createdAt": "2026-08-10",
   "updatedAt": "2026-08-10",
   "slug": "workbook-model",
@@ -95,5 +95,8 @@
     "VM-09"
   ],
   "testingApproach": "selective-TDD",
-  "testingRationale": "TDD for the identity derivation and the workbook reader, where the expected output is precise and the cost of being wrong is duplicated financial records. Test-after for configuration loading and CLI glue."
+  "testingRationale": "TDD for the identity derivation and the workbook reader, where the expected output is precise and the cost of being wrong is duplicated financial records. Test-after for configuration loading and CLI glue.",
+  "verifications": [
+    "VER-01"
+  ]
 }

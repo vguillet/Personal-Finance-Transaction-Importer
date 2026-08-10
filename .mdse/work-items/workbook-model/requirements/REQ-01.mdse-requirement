@@ -3,7 +3,7 @@
   "kind": "Requirement",
   "id": "REQ-01",
   "name": "Read existing transactions",
-  "status": "draft",
+  "status": "verified",
   "createdAt": "2026-08-10",
   "updatedAt": "2026-08-10",
   "workItem": "WI-workbook-model",
@@ -11,7 +11,9 @@
   "statement": "The importer SHALL read every data row of the tbl_Transactions table into the canonical transaction model, preserving date, amount, details, account, budget type and budget position.",
   "rationale": "Nothing downstream can decide what is new until the importer can state what the workbook already contains.",
   "priority": "must",
-  "userStories": ["US-01"],
+  "userStories": [
+    "US-01"
+  ],
   "acceptanceCriteria": [
     {
       "id": "AC-01",
@@ -19,7 +21,9 @@
       "given": "a workbook whose tbl_Transactions table holds 959 data rows",
       "when": "the importer reads the workbook",
       "then": "the canonical model SHALL contain exactly 959 transactions",
-      "and": ["each transaction SHALL carry the date, amount, details, account, budget type and budget position of its source row"]
+      "and": [
+        "each transaction SHALL carry the date, amount, details, account, budget type and budget position of its source row"
+      ]
     },
     {
       "id": "AC-02",
@@ -43,5 +47,7 @@
       "then": "the importer SHALL report that row as unreadable, identifying it by row number, and SHALL continue reading the remaining rows"
     }
   ],
-  "verifiedBy": ["VM-01"]
+  "verifiedBy": [
+    "VM-01"
+  ]
 }

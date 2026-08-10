@@ -3,7 +3,7 @@
   "kind": "Requirement",
   "id": "REQ-05",
   "name": "Back up before modifying",
-  "status": "draft",
+  "status": "verified",
   "createdAt": "2026-08-10",
   "updatedAt": "2026-08-10",
   "workItem": "WI-workbook-model",
@@ -11,7 +11,9 @@
   "statement": "The importer SHALL create a timestamped copy of the workbook before performing any modification to it, and SHALL abort the modification if the copy cannot be created.",
   "rationale": "The workbook is irreplaceable and holds years of manual entry. A backup that is taken only when convenient is the one that is missing on the run that corrupts the file.",
   "priority": "must",
-  "userStories": ["US-04"],
+  "userStories": [
+    "US-04"
+  ],
   "acceptanceCriteria": [
     {
       "id": "AC-01",
@@ -19,7 +21,9 @@
       "given": "a workbook without the importer ID column",
       "when": "the importer provisions the column",
       "then": "a backup copy of the pre-modification workbook SHALL exist",
-      "and": ["the backup SHALL be byte-for-byte identical to the workbook as it was before the run"]
+      "and": [
+        "the backup SHALL be byte-for-byte identical to the workbook as it was before the run"
+      ]
     },
     {
       "id": "AC-02",
@@ -36,5 +40,7 @@
       "then": "the importer SHALL abort before touching the workbook and SHALL report why"
     }
   ],
-  "verifiedBy": ["VM-05"]
+  "verifiedBy": [
+    "VM-05"
+  ]
 }

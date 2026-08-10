@@ -3,7 +3,7 @@
   "kind": "Requirement",
   "id": "REQ-08",
   "name": "Refuse an unrecognised workbook structure",
-  "status": "draft",
+  "status": "verified",
   "createdAt": "2026-08-10",
   "updatedAt": "2026-08-10",
   "workItem": "WI-workbook-model",
@@ -11,7 +11,10 @@
   "statement": "The importer SHALL verify that the workbook has the structure it expects before reading or modifying it, and SHALL stop with a message naming what is missing when it does not.",
   "rationale": "A future version of the workbook, a renamed column or a different file entirely would otherwise be read into a plausible-looking but wrong model — and the first thing built on that wrong model is a write. Failing loudly is the only safe response.",
   "priority": "must",
-  "userStories": ["US-01", "US-04"],
+  "userStories": [
+    "US-01",
+    "US-04"
+  ],
   "acceptanceCriteria": [
     {
       "id": "AC-01",
@@ -26,7 +29,9 @@
       "given": "a workbook with no tbl_Transactions table",
       "when": "the importer checks the structure",
       "then": "the importer SHALL stop and report that the transactions table was not found",
-      "and": ["the workbook SHALL NOT be modified"]
+      "and": [
+        "the workbook SHALL NOT be modified"
+      ]
     },
     {
       "id": "AC-03",
@@ -43,5 +48,7 @@
       "then": "the check SHALL pass, since an unknown extra column is not evidence the expected ones are wrong"
     }
   ],
-  "verifiedBy": ["VM-08"]
+  "verifiedBy": [
+    "VM-08"
+  ]
 }
