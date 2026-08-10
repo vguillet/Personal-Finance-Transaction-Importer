@@ -1,0 +1,76 @@
+{
+  "mdse": "2.2",
+  "kind": "Execution",
+  "id": "TASK-05-E01",
+  "name": "Execution of TASK-05",
+  "status": "succeeded",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "task": "TASK-05",
+  "attempt": 1,
+  "participants": [
+    { "actor": "agent-claude-code", "roles": ["performer"], "session": "94cef006" },
+    { "actor": "person-victor", "roles": ["initiator"] }
+  ],
+  "startedAt": "2026-08-10",
+  "completedAt": "2026-08-10",
+  "summary": "Implemented read_account_vocabulary and read_budget_position_vocabulary, sharing a _read_two_column_rows helper for the Category/<Type> table shape common to tbl_Assets, tbl_Liabilities and the four Budget-sheet tables. Extracted the merge logic (_merge_accounts, _merge_budget_positions) so DEC-04's (budget_type, name) keying — a name retained twice under two budget types — is unit-testable directly. read_workbook now returns a fully populated WorkbookModel: 959 transactions, 18 accounts, 30 budget positions against the demo fixture. Wired `pfti read` into the CLI.",
+  "commits": [
+    {
+      "hash": "d8f5b03",
+      "message": "feat(workbook-model): account and budget position vocabularies, pfti read (REQ-06, REQ-07)",
+      "type": "feat"
+    }
+  ],
+  "filesChanged": [
+    { "path": "src/pfti/reader.py", "action": "modify" },
+    { "path": "src/pfti/cli.py", "action": "modify" },
+    { "path": "tests/test_vocabularies.py", "action": "create" },
+    { "path": "tests/test_workbook_reader.py", "action": "modify" }
+  ],
+  "testing": {
+    "approach": "test-after",
+    "testsAdded": [
+      "test_every_declared_account_is_present_with_category_and_kind",
+      "test_an_unrecognised_account_name_answers_false",
+      "test_a_recognised_account_answers_true",
+      "test_empty_asset_and_liability_tables_yield_an_empty_vocabulary_without_raising",
+      "test_every_declared_position_is_present_with_type_and_category",
+      "test_an_unrecognised_position_name_answers_false",
+      "test_lookup_for_the_wrong_budget_type_returns_none",
+      "test_no_declared_positions_yields_an_empty_vocabulary_without_raising",
+      "test_a_name_repeated_under_two_budget_types_is_retained_as_two_entries",
+      "test_a_name_repeated_under_the_same_type_does_not_duplicate",
+      "test_account_merge_keeps_the_first_declaration_on_a_name_collision",
+      "test_read_cli_prints_counts_for_a_clean_workbook",
+      "test_read_cli_prints_every_issue_by_row_number",
+      "test_read_workbook_also_populates_both_vocabularies"
+    ],
+    "passed": 122,
+    "failed": 0,
+    "skipped": 0
+  },
+  "implementationDeviations": [
+    {
+      "rule": 3,
+      "type": "blocking",
+      "found": "DEC-04's consequences state that an account name declared in both tbl_Assets and tbl_Liabilities is ambiguous and 'the reader records it as a ReadIssue rather than picking one', but the design's own internalInterfaces signature for read_account_vocabulary(wb) returns only AccountVocabulary — there is no issues channel to put one in, and no DC in this task tests the collision case.",
+      "action": "Implemented deterministic first-declaration-wins in _merge_accounts, documented in its docstring and covered by its own test (test_account_merge_keeps_the_first_declaration_on_a_name_collision). Did not invent an undocumented return shape or silently drop the requirement.",
+      "resolved": true,
+      "specGap": true
+    }
+  ],
+  "difficulties": [],
+  "doneCriteria": [
+    { "id": "DC-01", "met": true },
+    { "id": "DC-02", "met": true },
+    { "id": "DC-03", "met": true },
+    { "id": "DC-04", "met": true },
+    { "id": "DC-05", "met": true },
+    { "id": "DC-06", "met": true },
+    { "id": "DC-07", "met": true },
+    { "id": "DC-08", "met": true }
+  ],
+  "notes": "This was the last task in WI-workbook-model's tasks list (TASK-01 through TASK-07). The work item is now fully implemented; all 122 tests in the suite pass."
+}

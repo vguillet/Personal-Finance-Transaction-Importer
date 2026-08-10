@@ -3,7 +3,7 @@
   "kind": "Task",
   "id": "TASK-05",
   "name": "Account and budget position vocabularies, and the `pfti read` command",
-  "status": "pending",
+  "status": "done",
   "createdAt": "2026-08-10",
   "updatedAt": "2026-08-10",
   "workItem": "WI-workbook-model",

@@ -3,7 +3,7 @@
   "kind": "WorkItem",
   "id": "WI-workbook-model",
   "name": "Workbook model",
-  "status": "implementing",
+  "status": "implemented",
   "createdAt": "2026-08-10",
   "updatedAt": "2026-08-10",
   "slug": "workbook-model",
@@ -79,6 +79,7 @@
     "TASK-02-E01",
     "TASK-03-E01",
     "TASK-04-E01",
+    "TASK-05-E01",
     "TASK-06-E01",
     "TASK-07-E01"
   ],
