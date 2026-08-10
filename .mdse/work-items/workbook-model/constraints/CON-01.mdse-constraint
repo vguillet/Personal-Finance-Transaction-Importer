@@ -1,0 +1,13 @@
+{
+  "mdse": "2.2",
+  "kind": "Constraint",
+  "id": "CON-01",
+  "name": "Reading and identity are in scope",
+  "status": "active",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "type": "in-scope",
+  "statement": "Reading tbl_Transactions, reading the account and budget-position vocabularies, provisioning the importer ID column, and deriving a stable identity per transaction.",
+  "reason": "These four together are what MS-02 reconciliation needs in order to exist; anything less leaves it with nothing to reconcile against."
+}

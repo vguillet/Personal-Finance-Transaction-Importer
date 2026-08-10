@@ -1,0 +1,160 @@
+{
+  "mdse": "2.2",
+  "kind": "Task",
+  "id": "TASK-07",
+  "name": "Surgical OOXML package rewrite and Importer ID column provisioning",
+  "status": "blocked",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "order": 7,
+  "type": "software",
+  "objective": "Implement the byte-preserving package rewriter and use it to append the Importer ID column to tbl_Transactions, leaving the other 124 ZIP parts untouched.",
+  "priority": "critical",
+  "milestone": "MS-01",
+  "capabilities": [
+    "write-code",
+    "run-tests"
+  ],
+  "eligibleActors": [
+    "agent-claude-code",
+    "person-victor"
+  ],
+  "requirements": [
+    "REQ-02",
+    "REQ-04"
+  ],
+  "design": "DESIGN",
+  "decisions": [
+    "DEC-01",
+    "DEC-05"
+  ],
+  "constraints": [
+    "CON-02",
+    "CON-07",
+    "CON-08"
+  ],
+  "dependsOn": [
+    "TASK-02",
+    "TASK-06"
+  ],
+  "designReferences": [
+    {
+      "section": "components",
+      "item": "OoxmlPackageEditor"
+    },
+    {
+      "section": "components",
+      "item": "IdColumnProvisioner"
+    },
+    {
+      "section": "dataModels",
+      "item": "ImporterIdColumn"
+    },
+    {
+      "section": "internalInterfaces",
+      "item": "rewrite_package"
+    },
+    {
+      "section": "dataFlows",
+      "item": "Provision the importer ID column"
+    }
+  ],
+  "files": [
+    {
+      "path": "src/pfti/workbook/__init__.py",
+      "action": "create"
+    },
+    {
+      "path": "src/pfti/workbook/writer/__init__.py",
+      "action": "create"
+    },
+    {
+      "path": "src/pfti/workbook/writer/package.py",
+      "action": "create",
+      "reason": "locate_parts and rewrite_package — the byte-preservation primitive"
+    },
+    {
+      "path": "src/pfti/workbook/writer/id_column.py",
+      "action": "create",
+      "reason": "has_id_column and provision_id_column"
+    },
+    {
+      "path": "src/pfti/cli.py",
+      "action": "modify",
+      "reason": "add the `pfti init-id-column` subcommand"
+    },
+    {
+      "path": "tests/test_id_column.py",
+      "action": "create"
+    },
+    {
+      "path": "tests/test_workbook_integrity.py",
+      "action": "create"
+    },
+    {
+      "path": "tests/fixtures/variants.py",
+      "action": "update",
+      "reason": "variant builder switches to the real rewrite_package once it exists"
+    }
+  ],
+  "verifiedBy": [
+    "VM-02",
+    "VM-04",
+    "VM-09"
+  ],
+  "acceptanceCriteria": [
+    "REQ-02#AC-01",
+    "REQ-02#AC-02",
+    "REQ-02#AC-03",
+    "REQ-04#AC-01",
+    "REQ-04#AC-02",
+    "REQ-04#AC-03"
+  ],
+  "doneCriteria": [
+    {
+      "id": "DC-01",
+      "statement": "locate_parts resolves the Transactions sheet part and the tbl_Transactions table part through workbook.xml, its rels and the sheet rels, with no part filename hard-coded"
+    },
+    {
+      "id": "DC-02",
+      "statement": "rewrite_package leaves every part not named in `rewrites` byte-identical, preserving part order and per-part compression method"
+    },
+    {
+      "id": "DC-03",
+      "statement": "After provisioning the demo fixture, exactly 2 of its 126 parts differ from the original, and they are the tbl_Transactions table part and the Transactions sheet part"
+    },
+    {
+      "id": "DC-04",
+      "statement": "xl/sharedStrings.xml, xl/metadata.xml, xl/calcChain.xml and every xl/charts/* and xl/ctrlProps/* part are byte-identical after provisioning"
+    },
+    {
+      "id": "DC-05",
+      "statement": "The table part gains one tableColumn named 'Importer ID' with id max(existing ids)+1, count 12 -> 13, and both ref and autoFilter ref widened C15:N974 -> C15:O974"
+    },
+    {
+      "id": "DC-06",
+      "statement": "The sheet part gains one inlineStr header cell in row 15 reusing N15's style; no data row gains a cell"
+    },
+    {
+      "id": "DC-07",
+      "statement": "All 15 sheets remain present with their original visibility, every calculated column of tbl_Transactions still holds a formula rather than a literal, Account Horizon and Is Available Cash are still array formulas, and every named range still resolves"
+    },
+    {
+      "id": "DC-08",
+      "statement": "Provisioning a workbook that already has the column leaves the file byte-for-byte identical and takes no backup"
+    },
+    {
+      "id": "DC-09",
+      "statement": "Provisioning a read-only workbook raises WorkbookNotWritable and leaves the file unchanged"
+    },
+    {
+      "id": "DC-010",
+      "statement": "Provisioning takes a backup first and replaces the workbook via os.replace, so an interrupted run never leaves a partial file"
+    },
+    {
+      "id": "DC-011",
+      "statement": "`pytest tests/test_id_column.py tests/test_workbook_integrity.py` passes"
+    }
+  ]
+}

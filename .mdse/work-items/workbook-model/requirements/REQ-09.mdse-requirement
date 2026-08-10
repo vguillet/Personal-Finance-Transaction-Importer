@@ -1,0 +1,39 @@
+{
+  "mdse": "2.2",
+  "kind": "Requirement",
+  "id": "REQ-09",
+  "name": "Configurable workbook location",
+  "status": "draft",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "keyword": "SHALL",
+  "statement": "The importer SHALL take the workbook's location from configuration rather than assuming a fixed path.",
+  "rationale": "The workbook lives wherever the user keeps it, frequently outside this repository and often in a synced folder. A hard-coded path also makes the tool untestable without touching the real file.",
+  "priority": "must",
+  "userStories": ["US-01"],
+  "acceptanceCriteria": [
+    {
+      "id": "AC-01",
+      "kind": "happy-path",
+      "given": "a configured workbook path pointing at an existing file",
+      "when": "the importer runs",
+      "then": "it SHALL read that file"
+    },
+    {
+      "id": "AC-02",
+      "kind": "failure-path",
+      "given": "a configured workbook path pointing at a file that does not exist",
+      "when": "the importer runs",
+      "then": "it SHALL stop and report the configured path it tried"
+    },
+    {
+      "id": "AC-03",
+      "kind": "failure-path",
+      "given": "no configured workbook path at all",
+      "when": "the importer runs",
+      "then": "it SHALL stop and report that the workbook location has not been configured, rather than guessing one"
+    }
+  ],
+  "verifiedBy": ["VM-08"]
+}

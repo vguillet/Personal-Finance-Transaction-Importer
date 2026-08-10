@@ -1,0 +1,36 @@
+{
+  "mdse": "2.2",
+  "kind": "Project",
+  "id": "PROJ-personal-finance-transaction-importer",
+  "name": "Personal Finance Transaction Importer",
+  "status": "current",
+  "description": "Local-first automation layer that retrieves financial data from configured banks, brokers and platforms, reconciles it against an existing personal finance Excel workbook, and imports only what is genuinely new.",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "metaModelVersion": "2.2",
+  "root": ".",
+  "workItems": [
+    "WI-workbook-model"
+  ],
+  "workspaces": [],
+  "todos": [],
+  "actors": [
+    "person-victor",
+    "agent-claude-code"
+  ],
+  "interfaces": [
+    "IFC-workbook-structure"
+  ],
+  "domains": [
+    "software"
+  ],
+  "governance": "light",
+  "languages": [
+    "python"
+  ],
+  "conventions": {
+    "commitFormat": "type(work-item-slug): description (REQ-01, REQ-02)",
+    "branchFormat": "work-item/<slug>",
+    "defaultTestingApproach": "selective-TDD"
+  }
+}

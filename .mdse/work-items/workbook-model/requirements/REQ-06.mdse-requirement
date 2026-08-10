@@ -1,0 +1,39 @@
+{
+  "mdse": "2.2",
+  "kind": "Requirement",
+  "id": "REQ-06",
+  "name": "Read the account vocabulary",
+  "status": "draft",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "keyword": "SHALL",
+  "statement": "The importer SHALL read the set of accounts the workbook recognises, distinguishing assets from liabilities and recording each account's category.",
+  "rationale": "The Account column is a controlled vocabulary, not free text — a row naming an unknown account produces calculated columns Excel cannot resolve. Reading the vocabulary is what lets the importer warn that a source's account has no home in the workbook.",
+  "priority": "must",
+  "userStories": ["US-03"],
+  "acceptanceCriteria": [
+    {
+      "id": "AC-01",
+      "kind": "happy-path",
+      "given": "a workbook declaring accounts across its asset and liability tables",
+      "when": "the importer reads the account vocabulary",
+      "then": "every declared account SHALL be present in the canonical model with its category and whether it is an asset or a liability"
+    },
+    {
+      "id": "AC-02",
+      "kind": "happy-path",
+      "given": "an account name that appears in neither the asset nor the liability table",
+      "when": "the importer is asked whether the workbook recognises it",
+      "then": "the importer SHALL answer that it does not"
+    },
+    {
+      "id": "AC-03",
+      "kind": "edge-case",
+      "given": "a workbook with no accounts declared at all",
+      "when": "the importer reads the account vocabulary",
+      "then": "the vocabulary SHALL be empty and the importer SHALL NOT raise an error"
+    }
+  ],
+  "verifiedBy": ["VM-06"]
+}

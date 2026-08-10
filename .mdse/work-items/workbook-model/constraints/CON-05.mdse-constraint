@@ -1,0 +1,13 @@
+{
+  "mdse": "2.2",
+  "kind": "Constraint",
+  "id": "CON-05",
+  "name": "Transactions only, not balances",
+  "status": "active",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "type": "out-of-scope",
+  "statement": "Reading the Net Worth, Budget, dashboard and hidden calculation sheets into the model.",
+  "reason": "Balances, positions and valuations are MS-06. Modelling them now would fix a shape before the transaction path has proven what shape is useful."
+}

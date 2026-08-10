@@ -1,0 +1,13 @@
+{
+  "mdse": "2.2",
+  "kind": "Actor",
+  "id": "person-victor",
+  "name": "Victor",
+  "status": "available",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "class": "person",
+  "taskTypes": ["software", "human-decision", "testing", "documentation", "analysis"],
+  "capabilities": ["write-code", "run-tests", "review", "approve", "provide-source-export", "provide-credentials"],
+  "dispatch": { "mode": "in-session" }
+}

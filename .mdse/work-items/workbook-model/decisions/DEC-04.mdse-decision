@@ -1,0 +1,32 @@
+{
+  "mdse": "2.2",
+  "kind": "Decision",
+  "id": "DEC-04",
+  "name": "Budget position vocabulary keyed by (budget type, name)",
+  "status": "accepted",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "requirements": [
+    "REQ-06",
+    "REQ-07"
+  ],
+  "context": "REQ-07 AC-03 requires that the same position name declared under two different budget types yields two retained entries rather than one overwriting the other. The workbook declares positions in four separate tables — tbl_Income, tbl_Expenses, tbl_Savings and tbl_Debt on the Budget sheet — and the Budget Category calculated column resolves a position by looking it up in the table matching the row's Budget Type.",
+  "chosen": "Key BudgetPositionVocabulary by the tuple (budget_type, name). Expose recognises(name) answering across all four types, and a lookup(name, budget_type) resolving a single entry. Key AccountVocabulary by name alone, since tbl_Assets and tbl_Liabilities are disjoint namespaces in practice and Account Type resolves by searching both.",
+  "rationale": "The composite key mirrors how the workbook's own Budget Category formula resolves a position, so the model cannot disagree with the spreadsheet it is describing. A name-only key would silently discard one of two legitimate declarations.",
+  "rejected": [
+    {
+      "alternative": "Key by name alone, last write wins",
+      "reason": "Violates REQ-07 AC-03 directly — one declaration would overwrite the other."
+    },
+    {
+      "alternative": "Key by name, storing a list of budget types per entry",
+      "reason": "Equivalent in information but makes the common lookup (name plus type) a filter over a list rather than a direct hit, and complicates reporting an unrecognised position."
+    }
+  ],
+  "consequences": [
+    "Callers assigning a budget position must know the budget type, which is what MS-08's classification rules will have to produce.",
+    "An account name appearing in both tbl_Assets and tbl_Liabilities would be ambiguous; the reader records it as a ReadIssue rather than picking one."
+  ],
+  "decidedBy": "agent"
+}

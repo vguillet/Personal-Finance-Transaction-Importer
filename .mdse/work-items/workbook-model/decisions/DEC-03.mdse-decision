@@ -1,0 +1,32 @@
+{
+  "mdse": "2.2",
+  "kind": "Decision",
+  "id": "DEC-03",
+  "name": "Amounts carried as Decimal, never float",
+  "status": "accepted",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "requirements": [
+    "REQ-01",
+    "REQ-03"
+  ],
+  "context": "The workbook stores amounts as IEEE-754 doubles, which is what openpyxl returns. Those amounts are hashed into transaction identity by DEC-02 and will later be compared against source exports by MS-02.",
+  "chosen": "Represent Transaction.amount as decimal.Decimal, constructed from str() of the cell value, and format it to exactly two decimal places when deriving identity.",
+  "rationale": "Binary floating point makes equality comparison on money unreliable, and an identity derived from repr(float) would vary with formatting. Converting through str() of the cell value avoids reintroducing binary error, and quantizing to two places gives a stable canonical form.",
+  "rejected": [
+    {
+      "alternative": "float",
+      "reason": "Equality comparison on money is unreliable, and float repr differences would produce different identities for the same amount."
+    },
+    {
+      "alternative": "Integer minor units (cents)",
+      "reason": "Exact, but requires assuming a currency's minor-unit scale, and CON-06 removed currency from this work item entirely."
+    }
+  ],
+  "consequences": [
+    "Amounts must be converted at the reader boundary; nothing downstream may accept a float.",
+    "Amounts with more than two decimal places would be quantized for identity purposes, though the stored Decimal keeps full precision."
+  ],
+  "decidedBy": "agent"
+}

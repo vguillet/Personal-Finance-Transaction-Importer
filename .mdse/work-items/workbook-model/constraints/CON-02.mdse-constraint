@@ -1,0 +1,14 @@
+{
+  "mdse": "2.2",
+  "kind": "Constraint",
+  "id": "CON-02",
+  "name": "No transaction writes",
+  "status": "active",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "type": "out-of-scope",
+  "statement": "Writing, updating or deleting transaction rows in the workbook.",
+  "reason": "Deferred to MS-03, which builds the writer together with dry-run and reporting. The only write this work item performs is provisioning the ID column.",
+  "enforcement": "No code path outside the ID column provisioning may open the workbook for writing."
+}

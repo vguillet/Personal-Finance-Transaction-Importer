@@ -1,0 +1,47 @@
+{
+  "mdse": "2.2",
+  "kind": "Requirement",
+  "id": "REQ-01",
+  "name": "Read existing transactions",
+  "status": "draft",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "keyword": "SHALL",
+  "statement": "The importer SHALL read every data row of the tbl_Transactions table into the canonical transaction model, preserving date, amount, details, account, budget type and budget position.",
+  "rationale": "Nothing downstream can decide what is new until the importer can state what the workbook already contains.",
+  "priority": "must",
+  "userStories": ["US-01"],
+  "acceptanceCriteria": [
+    {
+      "id": "AC-01",
+      "kind": "happy-path",
+      "given": "a workbook whose tbl_Transactions table holds 959 data rows",
+      "when": "the importer reads the workbook",
+      "then": "the canonical model SHALL contain exactly 959 transactions",
+      "and": ["each transaction SHALL carry the date, amount, details, account, budget type and budget position of its source row"]
+    },
+    {
+      "id": "AC-02",
+      "kind": "edge-case",
+      "given": "a workbook whose tbl_Transactions table has a header row but no data rows",
+      "when": "the importer reads the workbook",
+      "then": "the canonical model SHALL contain zero transactions and SHALL NOT raise an error"
+    },
+    {
+      "id": "AC-03",
+      "kind": "edge-case",
+      "given": "a transaction row whose Budget Position cell is empty",
+      "when": "the importer reads the workbook",
+      "then": "the transaction SHALL be read with an absent budget position rather than skipped or defaulted"
+    },
+    {
+      "id": "AC-04",
+      "kind": "failure-path",
+      "given": "a transaction row whose Date cell holds a value that is not a date",
+      "when": "the importer reads the workbook",
+      "then": "the importer SHALL report that row as unreadable, identifying it by row number, and SHALL continue reading the remaining rows"
+    }
+  ],
+  "verifiedBy": ["VM-01"]
+}

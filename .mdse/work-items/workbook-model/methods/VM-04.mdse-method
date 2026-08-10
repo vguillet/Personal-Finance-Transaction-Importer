@@ -1,0 +1,48 @@
+{
+  "mdse": "2.2",
+  "kind": "Method",
+  "id": "VM-04",
+  "name": "Workbook integrity test",
+  "status": "draft",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "class": "verification",
+  "method": "test",
+  "automated": true,
+  "requirements": [
+    "REQ-04"
+  ],
+  "command": "pytest tests/test_workbook_integrity.py",
+  "passCriteria": [
+    {
+      "id": "PC-01",
+      "statement": "A read-only run leaves the file byte-for-byte identical"
+    },
+    {
+      "id": "PC-02",
+      "statement": "After ID column provisioning all 15 sheets are present with their original visibility"
+    },
+    {
+      "id": "PC-03",
+      "statement": "Every calculated column of tbl_Transactions still holds a formula, not a literal"
+    },
+    {
+      "id": "PC-04",
+      "statement": "Account Horizon and Is Available Cash are still array formulas"
+    },
+    {
+      "id": "PC-05",
+      "statement": "Every named range still resolves"
+    },
+    {
+      "id": "PC-06",
+      "statement": "After ID column provisioning, 124 of the demo fixture's 126 ZIP parts are byte-identical to the original, and the only two that differ are the tbl_Transactions table part and the Transactions sheet part"
+    },
+    {
+      "id": "PC-07",
+      "statement": "xl/sharedStrings.xml, xl/metadata.xml, xl/calcChain.xml, every xl/charts/* part and every xl/ctrlProps/* part are byte-identical after provisioning"
+    }
+  ],
+  "evidenceKind": "test-output"
+}

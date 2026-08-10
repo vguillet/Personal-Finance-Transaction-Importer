@@ -1,0 +1,41 @@
+{
+  "mdse": "2.2",
+  "kind": "Method",
+  "id": "VM-08",
+  "name": "Structure and configuration test",
+  "status": "draft",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "class": "verification",
+  "method": "test",
+  "automated": true,
+  "requirements": [
+    "REQ-08",
+    "REQ-09"
+  ],
+  "command": "pytest tests/test_structure_check.py tests/test_config.py",
+  "passCriteria": [
+    {
+      "id": "PC-01",
+      "statement": "A conforming workbook passes the structure check"
+    },
+    {
+      "id": "PC-02",
+      "statement": "A workbook with no tbl_Transactions table stops with a message naming the missing table, and is not modified"
+    },
+    {
+      "id": "PC-03",
+      "statement": "A workbook missing the Account column stops with a message naming that column"
+    },
+    {
+      "id": "PC-04",
+      "statement": "An unknown extra column does not fail the check"
+    },
+    {
+      "id": "PC-05",
+      "statement": "A missing configured path, and an absent configuration entirely, each stop with a message rather than guessing a path"
+    }
+  ],
+  "evidenceKind": "test-output"
+}

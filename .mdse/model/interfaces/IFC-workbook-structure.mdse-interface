@@ -1,0 +1,46 @@
+{
+  "mdse": "2.2",
+  "kind": "Interface",
+  "id": "IFC-workbook-structure",
+  "name": "Importer-to-workbook structural contract",
+  "status": "agreed",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "between": [
+    "Personal Finance Transaction Importer",
+    "Ultimate Excel Personal Finance Suite workbook"
+  ],
+  "direction": "bidirectional",
+  "exchanges": "information",
+  "dataFormats": [
+    "Office Open XML spreadsheet (.xlsx, ECMA-376)"
+  ],
+  "protocols": [
+    "Excel structured table references"
+  ],
+  "physical": "Single .xlsx package of 126 ZIP parts at a user-configured filesystem path.",
+  "timing": "Read on every import run; written only when the importer ID column is absent.",
+  "tolerances": [
+    "tbl_Transactions on sheet 'Transactions' carries the six user-entered columns Date, Amount, Details, Account, Budget Type, Budget Position",
+    "tbl_Transactions carries the six calculated columns Effective Date, Budget Category, Account Type, Account Category, Account Horizon, Is Available Cash, of which the last two are array formulas",
+    "The account vocabulary is declared by tbl_Assets (Category, Asset) and tbl_Liabilities (Category, Liability) on sheet 'Net Worth'",
+    "The budget position vocabulary is declared by tbl_Income, tbl_Expenses, tbl_Savings and tbl_Debt (Category, <type>) on sheet 'Budget'",
+    "An extra column unknown to the importer is tolerated and does not invalidate the contract",
+    "The importer appends exactly one column, 'Importer ID', to tbl_Transactions and writes to no other cell"
+  ],
+  "requirements": [
+    "WI-workbook-model/REQ-02",
+    "WI-workbook-model/REQ-04",
+    "WI-workbook-model/REQ-08"
+  ],
+  "verifiedBy": [
+    "WI-workbook-model/VM-08",
+    "WI-workbook-model/VM-04"
+  ],
+  "responsibilities": [
+    {
+      "actor": "person-victor",
+      "role": "owner"
+    }
+  ]
+}

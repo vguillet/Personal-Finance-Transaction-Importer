@@ -1,0 +1,87 @@
+{
+  "mdse": "2.2",
+  "kind": "Task",
+  "id": "TASK-06",
+  "name": "Workbook backup",
+  "status": "blocked",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "order": 6,
+  "type": "software",
+  "objective": "Take a timestamped byte-identical copy of the workbook before any modification, and abort the modification when the copy cannot be made.",
+  "priority": "high",
+  "milestone": "MS-01",
+  "capabilities": [
+    "write-code",
+    "run-tests"
+  ],
+  "eligibleActors": [
+    "agent-claude-code",
+    "person-victor"
+  ],
+  "requirements": [
+    "REQ-05"
+  ],
+  "design": "DESIGN",
+  "decisions": [
+    "DEC-07"
+  ],
+  "constraints": [
+    "CON-08"
+  ],
+  "dependsOn": [
+    "TASK-01"
+  ],
+  "designReferences": [
+    {
+      "section": "components",
+      "item": "WorkbookBackup"
+    },
+    {
+      "section": "internalInterfaces",
+      "item": "create_backup"
+    }
+  ],
+  "files": [
+    {
+      "path": "src/pfti/backup.py",
+      "action": "create",
+      "reason": "create_backup"
+    },
+    {
+      "path": "tests/test_backup.py",
+      "action": "create"
+    }
+  ],
+  "verifiedBy": [
+    "VM-05"
+  ],
+  "acceptanceCriteria": [
+    "REQ-05#AC-01",
+    "REQ-05#AC-02",
+    "REQ-05#AC-03"
+  ],
+  "doneCriteria": [
+    {
+      "id": "DC-01",
+      "statement": "create_backup writes <stem>.<YYYYMMDD-HHMMSS>.xlsx into backup_dir and returns its path"
+    },
+    {
+      "id": "DC-02",
+      "statement": "The backup is byte-for-byte identical to the workbook as it was before the run"
+    },
+    {
+      "id": "DC-03",
+      "statement": "An unwritable or uncreatable backup directory raises BackupFailed whose message says why, before the workbook is opened for writing"
+    },
+    {
+      "id": "DC-04",
+      "statement": "Two backups taken within the same second do not overwrite one another"
+    },
+    {
+      "id": "DC-05",
+      "statement": "`pytest tests/test_backup.py` passes"
+    }
+  ]
+}

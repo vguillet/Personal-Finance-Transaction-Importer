@@ -1,0 +1,19 @@
+{
+  "mdse": "2.2",
+  "kind": "Overview",
+  "id": "OVERVIEW",
+  "name": "Personal Finance Transaction Importer overview",
+  "status": "current",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "summary": "Personal Finance Transaction Importer is a local-first automation layer between a user's financial institutions and their existing 'Ultimate Personal Finance Suite' Excel workbook. It retrieves transaction and position data from configured sources — some via API, some from manually downloaded files — normalises it, reconciles it against what the workbook already contains, and writes only the records that are genuinely new, reporting clearly on what it did.",
+  "capabilities": [],
+  "entryPoints": [],
+  "currentState": "Greenfield. No commits on main and no source code. The repository currently holds only the target Excel workbook under 'Ultimate Excel Personal Finance Suite/', which is gitignored and is the integration target rather than a build artifact.",
+  "knownGaps": [
+    "Workbook sheet structure not yet modelled — no canonical transaction model exists.",
+    "No source adapters; neither API retrieval nor file ingestion is implemented.",
+    "Reconciliation and duplicate-detection strategy undecided.",
+    "No scheduling, no credential storage, no import reporting."
+  ]
+}

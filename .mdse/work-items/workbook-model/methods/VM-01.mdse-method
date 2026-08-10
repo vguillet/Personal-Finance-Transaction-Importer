@@ -1,0 +1,36 @@
+{
+  "mdse": "2.2",
+  "kind": "Method",
+  "id": "VM-01",
+  "name": "Transaction read test",
+  "status": "draft",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "class": "verification",
+  "method": "test",
+  "automated": true,
+  "requirements": [
+    "REQ-01"
+  ],
+  "command": "pytest tests/test_workbook_reader.py",
+  "passCriteria": [
+    {
+      "id": "PC-01",
+      "statement": "Reading the demo fixture yields exactly the number of transactions its tbl_Transactions table holds"
+    },
+    {
+      "id": "PC-02",
+      "statement": "A spot-checked row's date, amount, details, account, budget type and budget position match the fixture cell values exactly"
+    },
+    {
+      "id": "PC-03",
+      "statement": "An empty table yields zero transactions without raising"
+    },
+    {
+      "id": "PC-04",
+      "statement": "A row with a non-date Date cell is reported by row number and the remaining rows are still read"
+    }
+  ],
+  "evidenceKind": "test-output"
+}

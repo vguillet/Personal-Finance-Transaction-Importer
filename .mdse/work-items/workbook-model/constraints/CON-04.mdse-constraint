@@ -1,0 +1,13 @@
+{
+  "mdse": "2.2",
+  "kind": "Constraint",
+  "id": "CON-04",
+  "name": "No budget position classification",
+  "status": "active",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "type": "out-of-scope",
+  "statement": "The rule-based system that assigns budget positions to imported transactions, including rule authoring, matching and reclassifying existing rows.",
+  "reason": "Recorded as its own roadmap milestone. It consumes the budget-position vocabulary this work item reads, but it is a distinct capability with its own requirements."
+}

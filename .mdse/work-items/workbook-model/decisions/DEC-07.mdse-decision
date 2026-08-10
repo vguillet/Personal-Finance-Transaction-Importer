@@ -1,0 +1,35 @@
+{
+  "mdse": "2.2",
+  "kind": "Decision",
+  "id": "DEC-07",
+  "name": "Configuration discovery order, and refusing to guess a workbook path",
+  "status": "accepted",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "requirements": [
+    "REQ-09"
+  ],
+  "context": "REQ-09 requires the workbook location to come from configuration, and AC-03 requires the importer to stop rather than guess when no configuration exists. The workbook usually lives outside the repository, often in a synced folder, and a wrong guess means reading or writing the wrong file.",
+  "chosen": "Resolve configuration in the order $PFTI_CONFIG, then ./pfti.toml, then ~/.config/pfti/config.toml, taking the first that exists. The file declares workbook_path and an optional backup_dir defaulting to a .pfti-backups directory beside the workbook. When no configuration file is found, raise ConfigNotFound naming every path searched; when workbook_path names a file that does not exist, raise WorkbookNotFound naming the path tried.",
+  "rationale": "An explicit environment override makes the suite testable without touching any real configuration. A project-local file lets the user version their own setup. Naming the paths searched turns the two failure modes into actionable messages rather than a bare error, which is what REQ-09 AC-02 and AC-03 both ask for. TOML is already the Python packaging default and needs no dependency on 3.11+.",
+  "rejected": [
+    {
+      "alternative": "Default the workbook path to the copy inside the repository",
+      "reason": "Violates REQ-09 AC-03 by guessing, and would point the importer at the vendor's pristine template rather than the user's live workbook."
+    },
+    {
+      "alternative": "Take the path as a required CLI argument only",
+      "reason": "Makes every invocation verbose and gives scheduled unattended runs in MS-05 nowhere to read the path from."
+    },
+    {
+      "alternative": "YAML configuration",
+      "reason": "Adds a dependency for no gain; tomllib is in the standard library and the configuration is a flat table."
+    }
+  ],
+  "consequences": [
+    "The user must create pfti.toml before the first run; there is deliberately no zero-configuration path.",
+    "Tests set $PFTI_CONFIG rather than writing to ~/.config, which also keeps CON-08's guarantee that no test reads the configured real workbook."
+  ],
+  "decidedBy": "agent"
+}

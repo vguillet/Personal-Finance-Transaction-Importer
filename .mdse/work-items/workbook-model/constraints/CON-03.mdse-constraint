@@ -1,0 +1,13 @@
+{
+  "mdse": "2.2",
+  "kind": "Constraint",
+  "id": "CON-03",
+  "name": "No reconciliation logic",
+  "status": "active",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "type": "out-of-scope",
+  "statement": "Duplicate detection, matching, merge decisions and change detection between an import and the workbook.",
+  "reason": "That is MS-02's entire subject. This work item supplies the identity those algorithms key on, and stops there."
+}

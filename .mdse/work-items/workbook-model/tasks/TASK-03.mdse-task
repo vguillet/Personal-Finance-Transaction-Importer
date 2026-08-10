@@ -1,0 +1,109 @@
+{
+  "mdse": "2.2",
+  "kind": "Task",
+  "id": "TASK-03",
+  "name": "Canonical model and transaction identity derivation",
+  "status": "blocked",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "order": 3,
+  "type": "software",
+  "objective": "Define the canonical dataclasses and implement deterministic identity derivation with collision reporting, as pure logic with no I/O.",
+  "priority": "high",
+  "milestone": "MS-01",
+  "capabilities": [
+    "write-code",
+    "run-tests"
+  ],
+  "eligibleActors": [
+    "agent-claude-code",
+    "person-victor"
+  ],
+  "requirements": [
+    "REQ-03"
+  ],
+  "design": "DESIGN",
+  "decisions": [
+    "DEC-02",
+    "DEC-03",
+    "DEC-04"
+  ],
+  "dependsOn": [
+    "TASK-01"
+  ],
+  "designReferences": [
+    {
+      "section": "components",
+      "item": "TransactionIdentity"
+    },
+    {
+      "section": "dataModels",
+      "item": "Transaction"
+    },
+    {
+      "section": "internalInterfaces",
+      "item": "derive_identity"
+    },
+    {
+      "section": "internalInterfaces",
+      "item": "assign_identities"
+    }
+  ],
+  "files": [
+    {
+      "path": "src/pfti/model.py",
+      "action": "create",
+      "reason": "Transaction, Account, BudgetPosition, AccountVocabulary, BudgetPositionVocabulary, ReadIssue, WorkbookModel"
+    },
+    {
+      "path": "src/pfti/identity.py",
+      "action": "create",
+      "reason": "derive_identity and assign_identities"
+    },
+    {
+      "path": "tests/test_identity.py",
+      "action": "create"
+    }
+  ],
+  "verifiedBy": [
+    "VM-03"
+  ],
+  "acceptanceCriteria": [
+    "REQ-03#AC-01",
+    "REQ-03#AC-02",
+    "REQ-03#AC-03",
+    "REQ-03#AC-04",
+    "REQ-03#AC-05"
+  ],
+  "doneCriteria": [
+    {
+      "id": "DC-01",
+      "statement": "A row with a non-empty importer ID reports that ID verbatim as its identity, with identity_source 'importer-id'"
+    },
+    {
+      "id": "DC-02",
+      "statement": "derive_identity is deterministic: two calls with equal inputs return equal strings, and every derived identity starts with 'd-'"
+    },
+    {
+      "id": "DC-03",
+      "statement": "Details differing only by leading, trailing or repeated internal whitespace derive equal identities; details differing in case do not"
+    },
+    {
+      "id": "DC-04",
+      "statement": "Two rows equal in date, amount, details and account are both returned as separate transactions, accompanied by exactly one identity-collision ReadIssue naming both row numbers"
+    },
+    {
+      "id": "DC-05",
+      "statement": "A row with an empty account derives deterministically and sets incomplete_identity_inputs True, with an incomplete-identity-inputs ReadIssue"
+    },
+    {
+      "id": "DC-06",
+      "statement": "amount is Decimal throughout; the module imports neither openpyxl nor any filesystem API"
+    },
+    {
+      "id": "DC-07",
+      "statement": "`pytest tests/test_identity.py` passes"
+    }
+  ]
+}

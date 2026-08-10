@@ -1,0 +1,13 @@
+{
+  "mdse": "2.2",
+  "kind": "Constraint",
+  "id": "CON-06",
+  "name": "No multi-currency",
+  "status": "active",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "type": "out-of-scope",
+  "statement": "Currency handling and conversion.",
+  "reason": "Dropped by explicit decision: the workbook's Amount column carries no currency, so there is nowhere to put one without changing the workbook's own design."
+}

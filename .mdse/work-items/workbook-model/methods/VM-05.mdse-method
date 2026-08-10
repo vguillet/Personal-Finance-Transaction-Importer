@@ -1,0 +1,32 @@
+{
+  "mdse": "2.2",
+  "kind": "Method",
+  "id": "VM-05",
+  "name": "Backup test",
+  "status": "draft",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "class": "verification",
+  "method": "test",
+  "automated": true,
+  "requirements": [
+    "REQ-05"
+  ],
+  "command": "pytest tests/test_backup.py",
+  "passCriteria": [
+    {
+      "id": "PC-01",
+      "statement": "A modifying run produces a backup byte-for-byte identical to the pre-run workbook"
+    },
+    {
+      "id": "PC-02",
+      "statement": "A read-only run produces no backup"
+    },
+    {
+      "id": "PC-03",
+      "statement": "An unwritable backup location aborts before the workbook is touched, and reports why"
+    }
+  ],
+  "evidenceKind": "test-output"
+}

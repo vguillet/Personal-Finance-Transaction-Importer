@@ -1,0 +1,38 @@
+{
+  "mdse": "2.2",
+  "kind": "Decision",
+  "id": "DEC-06",
+  "name": "Commit the demo workbook as the fixture; derive edge-case variants at test time",
+  "status": "accepted",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "requirements": [
+    "REQ-01",
+    "REQ-04",
+    "REQ-08"
+  ],
+  "context": "CON-08 requires the test suite to run only against a committed copy of the demo workbook, never the user's real one. The tests also need workbooks that are deliberately broken — an empty transactions table, a missing tbl_Transactions, a missing Account column, a non-date Date cell — and REQ-04's integrity test is only meaningful against a file that actually contains the charts, form controls and validation extensions at risk.",
+  "chosen": "Commit the 1.1 MB demo workbook once at tests/fixtures/workbooks/demo.xlsx. Build every broken variant at test time from that file with a variant builder using the same surgical package rewrite as production code, exposed through session-scoped pytest fixtures that copy into tmp_path before any test touches them.",
+  "rationale": "A synthetic minimal workbook would not contain the chart styles, ctrlProps and validation extensions that the integrity test exists to protect, making the most important test vacuous. Deriving variants rather than committing them keeps one binary in git instead of five, and keeps every variant automatically in step with the fixture.",
+  "rejected": [
+    {
+      "alternative": "Commit each broken variant as its own .xlsx",
+      "reason": "Five binaries of roughly a megabyte each in git, and every one drifts independently when the base fixture is updated."
+    },
+    {
+      "alternative": "Generate a small synthetic workbook from scratch with openpyxl",
+      "reason": "Tiny and readable, but it would contain none of the chart parts, form controls or validation extensions REQ-04 protects, so the integrity test would pass while proving nothing."
+    },
+    {
+      "alternative": "Point tests at the workbook under 'Ultimate Excel Personal Finance Suite/'",
+      "reason": "That directory is gitignored, so tests would fail on a fresh clone and in CI; and it sits beside the user's real workbook, which CON-08 forbids the suite going near."
+    }
+  ],
+  "consequences": [
+    "A 1.1 MB binary enters the repository and every clone pays for it.",
+    "The variant builder shares the package-rewrite code path with production, so a bug there can mask itself in the fixtures; the byte-level part comparison test must therefore be written against the committed fixture directly, not against a derived variant.",
+    "tests/fixtures/ is not covered by the existing .gitignore entry, so no gitignore change is required."
+  ],
+  "decidedBy": "agent"
+}

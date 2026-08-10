@@ -1,0 +1,68 @@
+{
+  "mdse": "2.2",
+  "kind": "Architecture",
+  "id": "ARCH",
+  "name": "Personal Finance Transaction Importer architecture",
+  "status": "current",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "description": "Starting hypothesis recorded at init. Nothing is built yet; /mdse:reconcile corrects this as work items land.",
+  "style": "Local-first layered pipeline: source adapters -> normalised ledger -> reconciliation -> workbook writer, driven by a CLI.",
+  "components": [
+    { "name": "CLI", "responsibility": "User entry point: source setup, import, dry-run, status and report inspection.", "state": "new" },
+    { "name": "SourceRegistry", "responsibility": "Stores each configured financial source — its retrieval method, the kind of data it provides, and where that data maps into the workbook.", "state": "new" },
+    { "name": "SourceAdapter", "responsibility": "Plugin contract every source implements: fetch (API-backed) or ingest (user-supplied file) and yield raw records.", "state": "new", "dependsOn": ["CredentialStore"] },
+    { "name": "Normaliser", "responsibility": "Converts raw source records into the canonical transaction/position model, carrying currency and source identity.", "state": "new" },
+    { "name": "WorkbookReader", "responsibility": "Reads the existing Excel workbook's sheets into the canonical model so the importer knows what is already present.", "state": "new" },
+    { "name": "Reconciler", "responsibility": "Matching, duplicate detection, cross-source record identity and change detection. Decides what is new, what is known, and what changed.", "state": "new" },
+    { "name": "WorkbookWriter", "responsibility": "Backup, dry-run and non-destructive writes that preserve formulas, formatting, derived sheets and manual edits.", "state": "new" },
+    { "name": "ImportReport", "responsibility": "Per-run record of what was found, already known, newly added, updated, and what needs attention.", "state": "new" },
+    { "name": "Scheduler", "responsibility": "Runs automated sources unattended at the configured frequency.", "state": "new" },
+    { "name": "CredentialStore", "responsibility": "Holds API secrets in the OS keyring, never in configuration files.", "state": "new" }
+  ],
+  "dataFlows": [
+    {
+      "name": "Import a source",
+      "steps": [
+        "CLI import <source>",
+        "SourceRegistry resolves the source configuration",
+        "SourceAdapter fetches or ingests raw records",
+        "Normaliser maps them to the canonical model",
+        "WorkbookReader loads what the workbook already contains",
+        "Reconciler classifies each record as new, known or changed",
+        "WorkbookWriter takes a backup and writes only new and changed rows",
+        "ImportReport summarises the run"
+      ]
+    },
+    {
+      "name": "Register a source",
+      "steps": [
+        "CLI setup",
+        "User declares retrieval method, data type and workbook mapping",
+        "CredentialStore stores any secrets in the OS keyring",
+        "SourceRegistry persists the source configuration locally"
+      ]
+    }
+  ],
+  "stack": [
+    { "layer": "language", "technology": "Python", "rationale": "Strong Excel and financial-format tooling; runs locally without a server." },
+    { "layer": "workbook", "technology": "openpyxl", "rationale": "Reads and writes .xlsx while preserving formulas and formatting, which NEED-08 requires." },
+    { "layer": "configuration", "technology": "Local config files (TOML/YAML) under the user's machine", "rationale": "No hosted state; the user can inspect and version their own source definitions." },
+    { "layer": "secrets", "technology": "OS keyring", "rationale": "API credentials never live in config files or the repository." },
+    { "layer": "testing", "technology": "pytest", "rationale": "Reconciliation is the riskiest logic and must be covered by tests against realistic overlapping exports." }
+  ],
+  "crossCuttingConcerns": [
+    { "concern": "privacy", "approach": "No outbound network destination other than the financial institution itself. Data, documents and credentials stay on the local machine." },
+    { "concern": "safety", "approach": "Every write is preceded by a workbook backup, and a dry-run reports the exact intended writes without performing them." },
+    { "concern": "observability", "approach": "Every run produces an ImportReport recording found / known / added / updated / needs-attention." },
+    { "concern": "extensibility", "approach": "Each financial source is a plugin behind the SourceAdapter contract, so adding one cannot affect existing integrations." }
+  ],
+  "dependencyRules": [
+    "CLI -> orchestration -> (SourceAdapter, Reconciler, WorkbookReader/Writer), never reversed",
+    "SourceAdapter never touches the workbook — it yields raw records only",
+    "Reconciler is pure: it depends on neither adapters nor the writer, and performs no I/O",
+    "Only WorkbookWriter writes to the workbook file",
+    "CredentialStore is reachable from SourceAdapter only, never from configuration or reporting"
+  ],
+  "workItems": []
+}

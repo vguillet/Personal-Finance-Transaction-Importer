@@ -1,0 +1,38 @@
+{
+  "mdse": "2.2",
+  "kind": "Decision",
+  "id": "DEC-01",
+  "name": "Surgical OOXML package rewrite instead of an openpyxl save",
+  "status": "accepted",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "requirements": [
+    "REQ-02",
+    "REQ-04"
+  ],
+  "context": "REQ-04 forbids altering anything in the workbook other than the importer ID column, and REQ-02 requires adding that column. Architecture.stack recorded openpyxl as able to 'read and write .xlsx while preserving formulas and formatting'. Measured against the actual demo workbook, a bare load_workbook()/save() round-trip shrinks the file from 1,185,872 to 853,913 bytes, drops 60 of 126 ZIP parts — all 15 charts' style*.xml and colors*.xml, six ctrlProps form controls, vmlDrawing1.vml, metadata.xml, printerSettings and calcChain.xml — and leaves only 1 of the 66 surviving parts byte-identical. Loading also warns that Data Validation, Conditional Formatting and Unknown extensions are being removed, which are the dropdowns enforcing the Account and Budget Position vocabularies.",
+  "chosen": "Use openpyxl strictly for reading, and never call save(). Perform every modification by rewriting the .xlsx ZIP part by part: parts explicitly targeted are transformed, and every other part is streamed through byte-for-byte with its original order and compression. Provisioning the ID column touches exactly 2 of 126 parts — xl/tables/table13.xml and xl/worksheets/sheet6.xml, both resolved dynamically rather than by hard-coded name.",
+  "rationale": "It is the only approach that satisfies REQ-04 AC-01 and AC-02 literally rather than approximately. The losses above are architectural to openpyxl — it reconstructs the package from its own object model rather than editing the original — so no flag avoids them. The blast radius of a bad write here is the user's irreplaceable financial record.",
+  "rejected": [
+    {
+      "alternative": "openpyxl load/save with preservation flags (keep_vba, rich_text)",
+      "reason": "The measured losses come from openpyxl rebuilding the package, not from a flag being off. Charts' style and colour parts, form controls and metadata have no object-model representation to round-trip, so they cannot be preserved by configuration."
+    },
+    {
+      "alternative": "Relax REQ-04 to a functional bar — 'Excel opens it without a repair prompt'",
+      "reason": "Accepts permanent loss of chart styling, dashboard form controls and the validation dropdowns that enforce the workbook's own vocabularies. Directly conflicts with NEED-08."
+    },
+    {
+      "alternative": "Drive Excel itself via COM/AppleScript to add the column",
+      "reason": "Requires Excel installed and running, cannot run headless or on CI, and CON-08 forbids the test suite touching a real Excel session."
+    }
+  ],
+  "consequences": [
+    "Hand-written OOXML XML manipulation, which is more fragile than an object model and must be pinned by a part-level integrity test rather than a visual check.",
+    "The writer must resolve the sheet and table parts dynamically (workbook.xml -> rels -> sheet rels -> tableParts) because part numbering is not stable across workbook versions.",
+    "Architecture.stack's openpyxl rationale is now wrong and will be corrected by /mdse:reconcile.",
+    "MS-03's full WorkbookWriter must build on this same primitive; it cannot fall back to openpyxl saves for row writing."
+  ],
+  "decidedBy": "user"
+}

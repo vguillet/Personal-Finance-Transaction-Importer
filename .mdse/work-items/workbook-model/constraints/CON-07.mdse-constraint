@@ -1,0 +1,14 @@
+{
+  "mdse": "2.2",
+  "kind": "Constraint",
+  "id": "CON-07",
+  "name": "Never write into a calculated column",
+  "status": "active",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "type": "prohibition",
+  "statement": "The importer SHALL NOT write a literal value into any of the six calculated columns of tbl_Transactions \u2014 Effective Date, Budget Category, Account Type, Account Category, Account Horizon, Is Available Cash.",
+  "reason": "Those columns are formula-driven, two of them array formulas, and the workbook's dashboards and budget calculations depend on them recalculating. A literal there looks correct on the day it is written and silently stops tracking the data forever after.",
+  "enforcement": "A test asserts every calculated cell still holds a formula after any importer operation."
+}

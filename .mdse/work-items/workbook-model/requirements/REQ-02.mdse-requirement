@@ -1,0 +1,40 @@
+{
+  "mdse": "2.2",
+  "kind": "Requirement",
+  "id": "REQ-02",
+  "name": "Provision the importer ID column",
+  "status": "draft",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "keyword": "SHALL",
+  "statement": "The importer SHALL add an importer-owned ID column to the tbl_Transactions table when that column is absent, extending the table definition so Excel treats it as part of the table.",
+  "rationale": "The workbook has no identity column of its own, so importer-written rows cannot be distinguished from one another without one. Provisioning it here means the canonical model has real identity from the first milestone.",
+  "priority": "must",
+  "userStories": ["US-02", "US-04"],
+  "acceptanceCriteria": [
+    {
+      "id": "AC-01",
+      "kind": "happy-path",
+      "given": "a workbook whose tbl_Transactions table has no importer ID column",
+      "when": "the importer provisions the column",
+      "then": "the table SHALL gain one additional column reserved for importer identifiers",
+      "and": ["the column SHALL be included in the table's declared range", "every pre-existing data row SHALL have an empty value in that column"]
+    },
+    {
+      "id": "AC-02",
+      "kind": "edge-case",
+      "given": "a workbook whose tbl_Transactions table already has the importer ID column",
+      "when": "the importer provisions the column a second time",
+      "then": "the workbook SHALL be left byte-for-byte unmodified and no second column SHALL be added"
+    },
+    {
+      "id": "AC-03",
+      "kind": "failure-path",
+      "given": "a workbook that is open in Excel or otherwise not writable",
+      "when": "the importer attempts to provision the column",
+      "then": "the importer SHALL report that the workbook could not be modified and SHALL leave the file unchanged"
+    }
+  ],
+  "verifiedBy": ["VM-02"]
+}

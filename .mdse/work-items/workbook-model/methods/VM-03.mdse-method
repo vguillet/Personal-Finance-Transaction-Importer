@@ -1,0 +1,40 @@
+{
+  "mdse": "2.2",
+  "kind": "Method",
+  "id": "VM-03",
+  "name": "Identity derivation test",
+  "status": "draft",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "class": "verification",
+  "method": "test",
+  "automated": true,
+  "requirements": [
+    "REQ-03"
+  ],
+  "command": "pytest tests/test_identity.py",
+  "passCriteria": [
+    {
+      "id": "PC-01",
+      "statement": "A row carrying an importer ID reports that ID as its identity"
+    },
+    {
+      "id": "PC-02",
+      "statement": "Two reads of the same unchanged workbook produce identical derived identities for every ID-less row"
+    },
+    {
+      "id": "PC-03",
+      "statement": "Two rows identical in date, amount, details and account are read as two transactions and reported as an identity collision"
+    },
+    {
+      "id": "PC-04",
+      "statement": "Details differing only by leading or trailing whitespace derive equal identities"
+    },
+    {
+      "id": "PC-05",
+      "statement": "A row with an empty account still derives deterministically and is flagged as having incomplete identity inputs"
+    }
+  ],
+  "evidenceKind": "test-output"
+}

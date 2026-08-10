@@ -1,0 +1,13 @@
+{
+  "mdse": "2.2",
+  "kind": "Actor",
+  "id": "agent-claude-code",
+  "name": "Claude Code",
+  "status": "available",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "class": "agent",
+  "taskTypes": ["software", "testing", "documentation", "analysis"],
+  "capabilities": ["write-code", "run-tests", "git-commit", "review"],
+  "dispatch": { "mode": "in-session" }
+}

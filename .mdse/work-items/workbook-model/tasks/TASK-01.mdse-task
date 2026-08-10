@@ -1,0 +1,130 @@
+{
+  "mdse": "2.2",
+  "kind": "Task",
+  "id": "TASK-01",
+  "name": "Project skeleton, configuration and the workbook test fixture",
+  "status": "pending",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "order": 1,
+  "type": "software",
+  "objective": "Stand up the pfti package with its error hierarchy, implement configuration resolution, and commit the demo workbook fixture plus the builder that derives the broken variants every later task tests against.",
+  "priority": "high",
+  "milestone": "MS-01",
+  "capabilities": [
+    "write-code",
+    "run-tests"
+  ],
+  "eligibleActors": [
+    "agent-claude-code",
+    "person-victor"
+  ],
+  "requirements": [
+    "REQ-09"
+  ],
+  "design": "DESIGN",
+  "decisions": [
+    "DEC-06",
+    "DEC-07"
+  ],
+  "constraints": [
+    "CON-08"
+  ],
+  "dependsOn": [],
+  "designReferences": [
+    {
+      "section": "components",
+      "item": "Config"
+    },
+    {
+      "section": "dataModels",
+      "item": "Config"
+    },
+    {
+      "section": "internalInterfaces",
+      "item": "load_config"
+    }
+  ],
+  "files": [
+    {
+      "path": "pyproject.toml",
+      "action": "create",
+      "reason": "package metadata, openpyxl and pytest dependencies, the pfti console script"
+    },
+    {
+      "path": "src/pfti/__init__.py",
+      "action": "create"
+    },
+    {
+      "path": "src/pfti/errors.py",
+      "action": "create",
+      "reason": "PftiError base plus ConfigNotFound, WorkbookNotFound, StructureError, BackupFailed, WorkbookNotWritable"
+    },
+    {
+      "path": "src/pfti/config.py",
+      "action": "create"
+    },
+    {
+      "path": "tests/conftest.py",
+      "action": "create",
+      "reason": "session-scoped fixtures copying the demo workbook into tmp_path; sets $PFTI_CONFIG so no test reads real configuration"
+    },
+    {
+      "path": "tests/fixtures/workbooks/demo.xlsx",
+      "action": "create",
+      "reason": "committed copy of 'Ultimate Personal Finance Suite (Demo).xlsx' per DEC-06 and CON-08"
+    },
+    {
+      "path": "tests/fixtures/variants.py",
+      "action": "create",
+      "reason": "derives the empty-table, missing-table, missing-Account-column and non-date-cell variants from the committed fixture"
+    },
+    {
+      "path": "tests/test_config.py",
+      "action": "create"
+    }
+  ],
+  "verifiedBy": [
+    "VM-08"
+  ],
+  "acceptanceCriteria": [
+    "REQ-09#AC-01",
+    "REQ-09#AC-02",
+    "REQ-09#AC-03"
+  ],
+  "doneCriteria": [
+    {
+      "id": "DC-01",
+      "statement": "`pytest` runs and collects from a clean checkout with no manual setup beyond `pip install -e .[dev]`"
+    },
+    {
+      "id": "DC-02",
+      "statement": "load_config resolves $PFTI_CONFIG, then ./pfti.toml, then ~/.config/pfti/config.toml, taking the first that exists"
+    },
+    {
+      "id": "DC-03",
+      "statement": "A configured path naming an existing file yields a Config whose workbook_path is that file"
+    },
+    {
+      "id": "DC-04",
+      "statement": "A configured path naming a missing file raises WorkbookNotFound whose message contains the configured path"
+    },
+    {
+      "id": "DC-05",
+      "statement": "No configuration file anywhere raises ConfigNotFound whose message names all three paths searched"
+    },
+    {
+      "id": "DC-06",
+      "statement": "backup_dir defaults to a .pfti-backups directory beside the workbook when not configured"
+    },
+    {
+      "id": "DC-07",
+      "statement": "tests/fixtures/workbooks/demo.xlsx is byte-for-byte identical to the vendor demo workbook and opens with 126 ZIP parts"
+    },
+    {
+      "id": "DC-08",
+      "statement": "tests/fixtures/variants.py produces all four broken variants from the committed fixture, and no test references a path outside tests/fixtures or tmp_path"
+    }
+  ]
+}

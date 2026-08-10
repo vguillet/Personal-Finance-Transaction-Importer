@@ -1,0 +1,32 @@
+{
+  "mdse": "2.2",
+  "kind": "Method",
+  "id": "VM-06",
+  "name": "Account vocabulary test",
+  "status": "draft",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "class": "verification",
+  "method": "test",
+  "automated": true,
+  "requirements": [
+    "REQ-06"
+  ],
+  "command": "pytest tests/test_vocabularies.py -k account",
+  "passCriteria": [
+    {
+      "id": "PC-01",
+      "statement": "Every account declared in the fixture's asset and liability tables is present with its category and asset/liability classification"
+    },
+    {
+      "id": "PC-02",
+      "statement": "An account absent from both tables is reported as unrecognised"
+    },
+    {
+      "id": "PC-03",
+      "statement": "A workbook with no declared accounts yields an empty vocabulary without raising"
+    }
+  ],
+  "evidenceKind": "test-output"
+}

@@ -1,0 +1,28 @@
+{
+  "mdse": "2.2",
+  "kind": "Decision",
+  "id": "DEC-05",
+  "name": "Write the ID column header as an inline string",
+  "status": "accepted",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "requirements": [
+    "REQ-02",
+    "REQ-04"
+  ],
+  "context": "Every existing header cell in row 15 of the Transactions sheet is stored as a shared string (t=\"s\" with an index into xl/sharedStrings.xml). Adding the importer ID header in the same idiom would mean rewriting sharedStrings.xml as a third ZIP part and appending an entry to it.",
+  "chosen": "Write the new header cell as t=\"inlineStr\" with <is><t>Importer ID</t></is>, reusing the style index of the adjacent N15 header cell, so xl/sharedStrings.xml is never opened or modified.",
+  "rationale": "It keeps the provisioning edit to exactly two ZIP parts instead of three, and sharedStrings.xml is a shared, index-referenced part where an off-by-one corrupts text across every sheet in the workbook. inlineStr is standard OOXML that Excel renders identically. DEC-01's whole premise is minimising the number of parts touched.",
+  "rejected": [
+    {
+      "alternative": "Append to xl/sharedStrings.xml and reference it with t=\"s\"",
+      "reason": "More faithful to the file's own idiom, but adds a third rewritten part whose count attribute and index space are referenced by every other sheet — a larger surface for REQ-04 to fail on, for a difference Excel does not render."
+    }
+  ],
+  "consequences": [
+    "The ID column header is stored differently from its eleven neighbours. This is invisible in Excel but will surprise anyone reading the raw XML.",
+    "Values the importer writes into the column in MS-03 should follow the same inline-string approach for the same reason."
+  ],
+  "decidedBy": "user"
+}

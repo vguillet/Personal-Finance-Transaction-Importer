@@ -1,0 +1,88 @@
+{
+  "mdse": "2.2",
+  "kind": "Product",
+  "id": "PRODUCT",
+  "name": "Personal Finance Transaction Importer product definition",
+  "status": "current",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "problem": "Keeping an Excel-based personal finance workbook current means repeatedly logging into each bank, broker and platform, downloading exports, reviewing them, and copy-pasting rows into the right sheets. It is tedious and error-prone, and because consecutive exports cover overlapping periods, duplicates and gaps are easy to introduce.",
+  "valueProposition": "Configure a financial source once; from then on the importer retrieves, reconciles, merges and imports only the records that are missing — keeping Excel as the primary financial environment while never sending financial data or credentials off the user's machine.",
+  "targetUsers": [
+    {
+      "persona": "Owner of an Excel-based personal finance system with accounts across multiple banks, brokers and platforms",
+      "needs": [
+        "The workbook stays the single source of truth for their finances",
+        "Automation that is transparent rather than opaque — they can see what each run did",
+        "New institutions can be added over time without rebuilding what already works",
+        "No credentials or transaction history handed to a third-party aggregator"
+      ],
+      "painPoints": [
+        "Manual download, review and paste for every account, every month",
+        "Overlapping export date ranges causing duplicated or missed transactions",
+        "Formulas, formatting and manual annotations broken by careless bulk edits"
+      ]
+    }
+  ],
+  "successMeasures": [
+    { "measure": "Records added when importing an export that overlaps existing data by 80%", "target": "exactly the 20% new records, 0 duplicates", "current": "unmeasured" },
+    { "measure": "Time to configure a new financial source", "target": "< 15 minutes", "current": "unmeasured" },
+    { "measure": "Outbound network destinations other than the financial institution itself", "target": "0", "current": "unmeasured" },
+    { "measure": "Imports preceded by a workbook backup and offering a dry-run", "target": "100%", "current": "unmeasured" },
+    { "measure": "Workbook formulas, formatting and manual edits surviving an import intact", "target": "100%", "current": "unmeasured" }
+  ],
+  "nonGoals": [
+    "Not a replacement for the Excel workbook — Excel remains the user's financial management environment.",
+    "Not a cloud service or hosted aggregator; nothing is uploaded and no account is created.",
+    "Not a budgeting, analytics or reporting product — reporting is limited to what each import did.",
+    "Not a tax or accounting tool.",
+    "Not multi-user — it serves one person on one machine."
+  ],
+  "needs": [
+    {
+      "id": "NEED-01",
+      "statement": "The user needs the workbook kept current without manually downloading, reviewing, formatting and pasting transaction data from each institution.",
+      "priority": "must"
+    },
+    {
+      "id": "NEED-02",
+      "statement": "The user needs imports merged rather than appended: when an import overlaps data already in the workbook, only the genuinely new records are added, leaving no duplicates and no gaps.",
+      "priority": "must"
+    },
+    {
+      "id": "NEED-03",
+      "statement": "The user needs to add a new bank, broker, account or card through a guided setup — declaring how its data is obtained, what it provides, and where it belongs in the workbook — without affecting existing integrations.",
+      "priority": "must"
+    },
+    {
+      "id": "NEED-04",
+      "statement": "The user needs all financial data, credentials, downloaded documents and account information to remain on their own machine, with no dependency on an external service.",
+      "priority": "must"
+    },
+    {
+      "id": "NEED-05",
+      "statement": "The user needs clear visibility into each import — what was found, what was already known, what was newly added, and what requires attention — so automated importing stays trustworthy rather than opaque.",
+      "priority": "must"
+    },
+    {
+      "id": "NEED-06",
+      "statement": "The user needs sources that support automated retrieval to import unattended at a configurable frequency, while sources requiring a manual download remain as convenient as possible once the file is provided.",
+      "priority": "should"
+    },
+    {
+      "id": "NEED-07",
+      "statement": "The user needs the importer to recognise when different sources or retrieval methods refer to the same underlying financial record, and not duplicate it.",
+      "priority": "should"
+    },
+    {
+      "id": "NEED-08",
+      "statement": "The user needs an import to never corrupt the workbook — manual edits, formulas, formatting and derived sheets survive intact — with a backup taken and a dry-run available before anything is written.",
+      "priority": "must"
+    },
+    {
+      "id": "NEED-09",
+      "statement": "The user needs records that change after first import — pending settling, amended amounts, reversals — to update the existing row rather than appear a second time.",
+      "priority": "must"
+    }
+  ]
+}

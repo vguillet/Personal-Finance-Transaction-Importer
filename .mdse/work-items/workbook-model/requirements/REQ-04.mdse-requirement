@@ -1,0 +1,40 @@
+{
+  "mdse": "2.2",
+  "kind": "Requirement",
+  "id": "REQ-04",
+  "name": "Preserve workbook integrity",
+  "status": "draft",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "keyword": "SHALL NOT",
+  "statement": "The importer SHALL NOT alter any existing cell value, formula, calculated column, sheet, named range, table definition, chart or formatting in the workbook, other than adding the importer ID column to tbl_Transactions.",
+  "rationale": "The workbook is the user's primary financial environment and is dense with formulas, array formulas, hidden calculation sheets and dashboards. A reader that quietly rewrites any of it destroys the thing the importer exists to serve — this is NEED-08.",
+  "priority": "must",
+  "userStories": ["US-04"],
+  "acceptanceCriteria": [
+    {
+      "id": "AC-01",
+      "kind": "happy-path",
+      "given": "a workbook that already has the importer ID column",
+      "when": "the importer reads it",
+      "then": "the file on disk SHALL be byte-for-byte identical before and after the read"
+    },
+    {
+      "id": "AC-02",
+      "kind": "happy-path",
+      "given": "a workbook whose ID column has just been provisioned",
+      "when": "the resulting file is compared against the original",
+      "then": "every one of the 15 sheets SHALL still be present with its original visibility",
+      "and": ["every calculated column of tbl_Transactions SHALL still hold its formula rather than a literal value", "the two array formulas on Account Horizon and Is Available Cash SHALL still be array formulas", "every named range SHALL still resolve"]
+    },
+    {
+      "id": "AC-03",
+      "kind": "failure-path",
+      "given": "an operation that would modify a cell outside the importer ID column",
+      "when": "the importer executes it",
+      "then": "the operation SHALL fail and the workbook SHALL be left unchanged"
+    }
+  ],
+  "verifiedBy": ["VM-04", "VM-09"]
+}

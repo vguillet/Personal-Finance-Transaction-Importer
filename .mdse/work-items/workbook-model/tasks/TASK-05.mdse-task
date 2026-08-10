@@ -1,0 +1,124 @@
+{
+  "mdse": "2.2",
+  "kind": "Task",
+  "id": "TASK-05",
+  "name": "Account and budget position vocabularies, and the `pfti read` command",
+  "status": "blocked",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "order": 5,
+  "type": "software",
+  "objective": "Read the two controlled vocabularies the workbook declares, and complete the read path behind `pfti read`.",
+  "priority": "high",
+  "milestone": "MS-01",
+  "capabilities": [
+    "write-code",
+    "run-tests"
+  ],
+  "eligibleActors": [
+    "agent-claude-code",
+    "person-victor"
+  ],
+  "requirements": [
+    "REQ-06",
+    "REQ-07"
+  ],
+  "design": "DESIGN",
+  "decisions": [
+    "DEC-04"
+  ],
+  "constraints": [
+    "CON-04",
+    "CON-05",
+    "CON-08"
+  ],
+  "dependsOn": [
+    "TASK-04"
+  ],
+  "designReferences": [
+    {
+      "section": "components",
+      "item": "WorkbookReader"
+    },
+    {
+      "section": "dataModels",
+      "item": "BudgetPositionVocabulary"
+    },
+    {
+      "section": "internalInterfaces",
+      "item": "read_account_vocabulary"
+    },
+    {
+      "section": "internalInterfaces",
+      "item": "read_budget_position_vocabulary"
+    }
+  ],
+  "files": [
+    {
+      "path": "src/pfti/reader.py",
+      "action": "modify",
+      "reason": "add read_account_vocabulary and read_budget_position_vocabulary; wire both into read_workbook"
+    },
+    {
+      "path": "src/pfti/cli.py",
+      "action": "modify",
+      "reason": "add the `pfti read` subcommand"
+    },
+    {
+      "path": "tests/test_vocabularies.py",
+      "action": "create"
+    },
+    {
+      "path": "tests/test_workbook_reader.py",
+      "action": "update",
+      "reason": "read_workbook now returns a populated WorkbookModel rather than transactions alone"
+    }
+  ],
+  "verifiedBy": [
+    "VM-06",
+    "VM-07"
+  ],
+  "acceptanceCriteria": [
+    "REQ-06#AC-01",
+    "REQ-06#AC-02",
+    "REQ-06#AC-03",
+    "REQ-07#AC-01",
+    "REQ-07#AC-02",
+    "REQ-07#AC-03"
+  ],
+  "doneCriteria": [
+    {
+      "id": "DC-01",
+      "statement": "Every account declared in the fixture's tbl_Assets and tbl_Liabilities is present with its category and its asset/liability classification"
+    },
+    {
+      "id": "DC-02",
+      "statement": "An account name absent from both tables answers False from AccountVocabulary.recognises"
+    },
+    {
+      "id": "DC-03",
+      "statement": "A workbook declaring no accounts yields an empty vocabulary without raising"
+    },
+    {
+      "id": "DC-04",
+      "statement": "Every position declared across tbl_Income, tbl_Expenses, tbl_Savings and tbl_Debt is present with its budget type and its category"
+    },
+    {
+      "id": "DC-05",
+      "statement": "A position name absent from all four tables answers False from BudgetPositionVocabulary.recognises"
+    },
+    {
+      "id": "DC-06",
+      "statement": "The same position name declared under two budget types yields two retained entries, keyed by (budget_type, name), and lookup resolves each independently"
+    },
+    {
+      "id": "DC-07",
+      "statement": "`pfti read` prints transaction, account and position counts plus every ReadIssue by row number"
+    },
+    {
+      "id": "DC-08",
+      "statement": "`pytest tests/test_vocabularies.py` passes"
+    }
+  ]
+}

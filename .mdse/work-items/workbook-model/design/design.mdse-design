@@ -1,0 +1,532 @@
+{
+  "mdse": "2.2",
+  "kind": "Design",
+  "id": "DESIGN",
+  "name": "Workbook model design",
+  "status": "approved",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "requirements": [
+    "REQ-01",
+    "REQ-02",
+    "REQ-03",
+    "REQ-04",
+    "REQ-05",
+    "REQ-06",
+    "REQ-07",
+    "REQ-08",
+    "REQ-09"
+  ],
+  "decisions": [
+    "DEC-01",
+    "DEC-02",
+    "DEC-03",
+    "DEC-04",
+    "DEC-05",
+    "DEC-06",
+    "DEC-07"
+  ],
+  "interfaces": [
+    "IFC-workbook-structure"
+  ],
+  "components": [
+    {
+      "name": "Config",
+      "responsibility": "Resolves the workbook path and backup directory from a local TOML file, refusing to guess when none is configured.",
+      "state": "new",
+      "path": "src/pfti/config.py"
+    },
+    {
+      "name": "StructureCheck",
+      "responsibility": "Verifies the expected sheets, tables and columns exist before any read or write, and names what is missing when they do not.",
+      "state": "new",
+      "path": "src/pfti/structure.py",
+      "dependsOn": [
+        "Config"
+      ]
+    },
+    {
+      "name": "CanonicalModel",
+      "responsibility": "The pure data types the rest of the system speaks in: Transaction, Account, BudgetPosition, the two vocabularies, ReadIssue and WorkbookModel.",
+      "state": "new",
+      "path": "src/pfti/model.py"
+    },
+    {
+      "name": "TransactionIdentity",
+      "responsibility": "Derives a deterministic identity per transaction and reports collisions rather than resolving them. Pure, performs no I/O.",
+      "state": "new",
+      "path": "src/pfti/identity.py",
+      "dependsOn": [
+        "CanonicalModel"
+      ]
+    },
+    {
+      "name": "WorkbookReader",
+      "responsibility": "Reads tbl_Transactions and both controlled vocabularies through openpyxl in read-only mode. Never calls save().",
+      "state": "new",
+      "path": "src/pfti/reader.py",
+      "dependsOn": [
+        "CanonicalModel",
+        "TransactionIdentity",
+        "StructureCheck"
+      ]
+    },
+    {
+      "name": "WorkbookBackup",
+      "responsibility": "Creates a timestamped copy of the workbook before any modification, and aborts the operation when the copy cannot be made.",
+      "state": "new",
+      "path": "src/pfti/backup.py",
+      "dependsOn": [
+        "Config"
+      ]
+    },
+    {
+      "name": "OoxmlPackageEditor",
+      "responsibility": "The byte-preservation primitive: rewrites an .xlsx ZIP part by part, transforming only explicitly targeted parts and streaming every other part through unchanged. Also resolves sheet and table parts dynamically.",
+      "state": "new",
+      "path": "src/pfti/workbook/writer/package.py"
+    },
+    {
+      "name": "IdColumnProvisioner",
+      "responsibility": "Widens tbl_Transactions by one Importer ID column via OoxmlPackageEditor, backing up first and replacing the file atomically. The single write path in this work item.",
+      "state": "new",
+      "path": "src/pfti/workbook/writer/id_column.py",
+      "dependsOn": [
+        "OoxmlPackageEditor",
+        "WorkbookBackup",
+        "StructureCheck"
+      ]
+    },
+    {
+      "name": "CLI",
+      "responsibility": "Thin entry point exposing check, read and init-id-column.",
+      "state": "new",
+      "path": "src/pfti/cli.py",
+      "dependsOn": [
+        "Config",
+        "StructureCheck",
+        "WorkbookReader",
+        "IdColumnProvisioner"
+      ]
+    }
+  ],
+  "dataFlows": [
+    {
+      "name": "Read the workbook",
+      "steps": [
+        "pfti read",
+        "Config.load_config() resolves workbook_path",
+        "StructureCheck.check_structure() gates the run",
+        "WorkbookReader.read_account_vocabulary()",
+        "WorkbookReader.read_budget_position_vocabulary()",
+        "WorkbookReader.read_transactions()",
+        "TransactionIdentity.assign_identities()",
+        "WorkbookModel returned; ReadIssues printed by row number"
+      ]
+    },
+    {
+      "name": "Provision the importer ID column",
+      "steps": [
+        "pfti init-id-column",
+        "Config.load_config() resolves workbook_path and backup_dir",
+        "StructureCheck.check_structure() gates the run",
+        "IdColumnProvisioner.has_id_column() — return unchanged when already present",
+        "WorkbookBackup.create_backup() — abort before touching the workbook on failure",
+        "OoxmlPackageEditor.locate_parts() resolves the sheet and table parts",
+        "OoxmlPackageEditor.rewrite_package() rewrites 2 of 126 parts to a temporary file",
+        "os.replace() swaps the file atomically"
+      ]
+    },
+    {
+      "name": "Refuse an unrecognised workbook",
+      "steps": [
+        "pfti check",
+        "Config.load_config()",
+        "StructureCheck.check_structure() finds a missing table or column",
+        "Exit non-zero naming what is missing; the workbook is not opened for writing"
+      ]
+    }
+  ],
+  "dataModels": [
+    {
+      "name": "Transaction",
+      "description": "One row of tbl_Transactions in canonical form, carrying its worksheet row number so every issue can be reported against it.",
+      "fields": [
+        {
+          "name": "row",
+          "type": "int",
+          "constraints": [
+            "worksheet row number",
+            "used to report every ReadIssue"
+          ]
+        },
+        {
+          "name": "date",
+          "type": "datetime.date"
+        },
+        {
+          "name": "amount",
+          "type": "decimal.Decimal",
+          "constraints": [
+            "never float (DEC-03)",
+            "constructed from str() of the cell value"
+          ]
+        },
+        {
+          "name": "details",
+          "type": "str"
+        },
+        {
+          "name": "account",
+          "type": "str | None"
+        },
+        {
+          "name": "budget_type",
+          "type": "str | None",
+          "constraints": [
+            "Income | Expenses | Savings | Debt"
+          ]
+        },
+        {
+          "name": "budget_position",
+          "type": "str | None",
+          "constraints": [
+            "None when the cell is empty — never defaulted (REQ-01 AC-03)"
+          ]
+        },
+        {
+          "name": "importer_id",
+          "type": "str | None"
+        },
+        {
+          "name": "identity",
+          "type": "str",
+          "constraints": [
+            "the importer_id verbatim, or 'd-' + blake2b-128 digest (DEC-02)"
+          ]
+        },
+        {
+          "name": "identity_source",
+          "type": "Literal['importer-id', 'derived']"
+        },
+        {
+          "name": "incomplete_identity_inputs",
+          "type": "bool",
+          "constraints": [
+            "True when account is empty (REQ-03 AC-05)"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Account",
+      "fields": [
+        {
+          "name": "name",
+          "type": "str"
+        },
+        {
+          "name": "category",
+          "type": "str"
+        },
+        {
+          "name": "kind",
+          "type": "Literal['asset', 'liability']"
+        }
+      ]
+    },
+    {
+      "name": "BudgetPosition",
+      "fields": [
+        {
+          "name": "name",
+          "type": "str"
+        },
+        {
+          "name": "budget_type",
+          "type": "str",
+          "constraints": [
+            "Income | Expenses | Savings | Debt"
+          ]
+        },
+        {
+          "name": "category",
+          "type": "str"
+        }
+      ]
+    },
+    {
+      "name": "AccountVocabulary",
+      "description": "The accounts the workbook recognises, read from tbl_Assets and tbl_Liabilities.",
+      "fields": [
+        {
+          "name": "by_name",
+          "type": "dict[str, Account]",
+          "constraints": [
+            "keyed by name alone (DEC-04)"
+          ]
+        },
+        {
+          "name": "recognises",
+          "type": "(str) -> bool",
+          "constraints": [
+            "REQ-06 AC-02"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BudgetPositionVocabulary",
+      "description": "The budget positions the workbook recognises, read from the four Budget-sheet tables.",
+      "fields": [
+        {
+          "name": "by_key",
+          "type": "dict[tuple[str, str], BudgetPosition]",
+          "constraints": [
+            "keyed by (budget_type, name) so one name under two types is retained (DEC-04, REQ-07 AC-03)"
+          ]
+        },
+        {
+          "name": "recognises",
+          "type": "(str) -> bool",
+          "constraints": [
+            "answers across all four budget types"
+          ]
+        },
+        {
+          "name": "lookup",
+          "type": "(str, str) -> BudgetPosition | None"
+        }
+      ]
+    },
+    {
+      "name": "ReadIssue",
+      "description": "Anything the reader could not do cleanly, always anchored to a row.",
+      "fields": [
+        {
+          "name": "row",
+          "type": "int"
+        },
+        {
+          "name": "column",
+          "type": "str | None"
+        },
+        {
+          "name": "kind",
+          "type": "Literal['unreadable-value', 'identity-collision', 'incomplete-identity-inputs']"
+        },
+        {
+          "name": "message",
+          "type": "str"
+        }
+      ]
+    },
+    {
+      "name": "WorkbookModel",
+      "fields": [
+        {
+          "name": "transactions",
+          "type": "list[Transaction]"
+        },
+        {
+          "name": "accounts",
+          "type": "AccountVocabulary"
+        },
+        {
+          "name": "budget_positions",
+          "type": "BudgetPositionVocabulary"
+        },
+        {
+          "name": "issues",
+          "type": "list[ReadIssue]"
+        }
+      ]
+    },
+    {
+      "name": "Config",
+      "fields": [
+        {
+          "name": "workbook_path",
+          "type": "pathlib.Path",
+          "constraints": [
+            "required; never defaulted (DEC-07)"
+          ]
+        },
+        {
+          "name": "backup_dir",
+          "type": "pathlib.Path",
+          "constraints": [
+            "defaults to .pfti-backups beside the workbook"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ImporterIdColumn",
+      "description": "The one structural change this work item makes to the workbook: a thirteenth column appended to tbl_Transactions.",
+      "fields": [
+        {
+          "name": "Importer ID",
+          "type": "inline string",
+          "constraints": [
+            "header cell only; every pre-existing data row is left with no cell at all, which is an empty cell in OOXML (REQ-02 AC-01)"
+          ]
+        }
+      ],
+      "migration": "IdColumnProvisioner.provision_id_column() — rewrites xl/tables/table13.xml (ref and autoFilter ref C15:N974 -> C15:O974, tableColumns count 12 -> 13, one tableColumn appended with id max+1 since id 4 is unused) and xl/worksheets/sheet6.xml (dimension B1:N974 -> B1:O974, row 15 spans 2:14 -> 2:15, one inlineStr header cell reusing N15's style). Both parts resolved dynamically; the other 124 parts are streamed through byte-for-byte.",
+      "rollback": "Restore the timestamped copy WorkbookBackup wrote before the rewrite. There is no reverse migration — the operation is a whole-file atomic replace."
+    }
+  ],
+  "internalInterfaces": [
+    {
+      "signature": "load_config(explicit: Path | None = None) -> Config",
+      "purpose": "Resolves the workbook location from configuration rather than assuming one",
+      "pre": [
+        "none"
+      ],
+      "post": [
+        "raises ConfigNotFound naming every path searched when no configuration file exists (REQ-09 AC-03)",
+        "raises WorkbookNotFound naming the configured path when the file is absent (REQ-09 AC-02)"
+      ]
+    },
+    {
+      "signature": "check_structure(path: Path) -> StructureReport",
+      "purpose": "Gates every read and every write on the workbook having the expected shape",
+      "pre": [
+        "the file exists"
+      ],
+      "post": [
+        "report.ok is False and report.missing names the missing table or column (REQ-08 AC-02, AC-03)",
+        "an extra column unknown to the importer does not fail the check (REQ-08 AC-04)",
+        "the workbook is never opened for writing during the check"
+      ]
+    },
+    {
+      "signature": "derive_identity(date, amount: Decimal, details: str, account: str | None) -> str",
+      "purpose": "Produces the deterministic identity of a row that carries no importer ID",
+      "pre": [
+        "none"
+      ],
+      "post": [
+        "identical for two calls with the same inputs (REQ-03 AC-02)",
+        "identical for details differing only in surrounding whitespace (REQ-03 AC-04)",
+        "prefixed 'd-' so it cannot collide with an importer ID"
+      ]
+    },
+    {
+      "signature": "assign_identities(raw_rows) -> tuple[list[Transaction], list[ReadIssue]]",
+      "purpose": "Attaches an identity to every row and surfaces collisions",
+      "pre": [
+        "rows already parsed into their canonical field types"
+      ],
+      "post": [
+        "a row with a non-empty importer ID takes that ID as identity (REQ-03 AC-01)",
+        "two rows sharing a derived identity are both returned, plus one identity-collision issue — never collapsed (REQ-03 AC-03)",
+        "a row with an empty account still derives deterministically and is flagged incomplete (REQ-03 AC-05)"
+      ]
+    },
+    {
+      "signature": "read_workbook(path: Path) -> WorkbookModel",
+      "purpose": "The whole read path in one call",
+      "pre": [
+        "check_structure passed"
+      ],
+      "post": [
+        "the file on disk is byte-for-byte unchanged (REQ-04 AC-01)",
+        "openpyxl save() is never called"
+      ]
+    },
+    {
+      "signature": "read_transactions(ws, table) -> tuple[list[Transaction], list[ReadIssue]]",
+      "purpose": "Reads every data row of tbl_Transactions",
+      "pre": [
+        "the table exists"
+      ],
+      "post": [
+        "a table with a header row and no data rows yields zero transactions without raising (REQ-01 AC-02)",
+        "an empty Budget Position cell yields None rather than a default (REQ-01 AC-03)",
+        "a non-date Date cell yields a ReadIssue naming its row number and reading continues (REQ-01 AC-04)"
+      ]
+    },
+    {
+      "signature": "read_account_vocabulary(wb) -> AccountVocabulary",
+      "purpose": "Reads the accounts the workbook recognises from tbl_Assets and tbl_Liabilities",
+      "pre": [
+        "check_structure passed"
+      ],
+      "post": [
+        "every declared account is present with its category and asset/liability classification (REQ-06 AC-01)",
+        "a workbook declaring no accounts yields an empty vocabulary without raising (REQ-06 AC-03)"
+      ]
+    },
+    {
+      "signature": "read_budget_position_vocabulary(wb) -> BudgetPositionVocabulary",
+      "purpose": "Reads the budget positions from tbl_Income, tbl_Expenses, tbl_Savings and tbl_Debt",
+      "pre": [
+        "check_structure passed"
+      ],
+      "post": [
+        "every declared position is present with its budget type and category (REQ-07 AC-01)",
+        "the same name under two budget types yields two retained entries (REQ-07 AC-03)"
+      ]
+    },
+    {
+      "signature": "create_backup(workbook: Path, backup_dir: Path) -> Path",
+      "purpose": "Takes the copy that makes a modification recoverable",
+      "pre": [
+        "nothing has been written to the workbook yet"
+      ],
+      "post": [
+        "the copy is byte-for-byte identical to the pre-run workbook (REQ-05 AC-01)",
+        "raises BackupFailed before the workbook is touched when the copy cannot be made (REQ-05 AC-03)"
+      ]
+    },
+    {
+      "signature": "locate_parts(src: Path, sheet: str, table: str) -> tuple[str, str]",
+      "purpose": "Resolves which ZIP parts hold a given sheet and table, without hard-coding part numbers",
+      "pre": [
+        "src is a readable .xlsx package"
+      ],
+      "post": [
+        "resolved via xl/workbook.xml -> xl/_rels/workbook.xml.rels -> the sheet's own rels -> tableParts",
+        "raises when the named sheet or table is absent"
+      ]
+    },
+    {
+      "signature": "rewrite_package(src: Path, dst: Path, rewrites: Mapping[str, Callable[[bytes], bytes]]) -> None",
+      "purpose": "The byte-preservation guarantee, isolated in one place",
+      "pre": [
+        "every key of rewrites names a part present in src"
+      ],
+      "post": [
+        "every part not named in rewrites is byte-identical in dst",
+        "part order and per-part compression method are preserved",
+        "dst is written whole; src is never modified"
+      ]
+    },
+    {
+      "signature": "has_id_column(path: Path) -> bool",
+      "purpose": "Decides whether provisioning is a no-op",
+      "pre": [
+        "check_structure passed"
+      ],
+      "post": [
+        "performs no write"
+      ]
+    },
+    {
+      "signature": "provision_id_column(path: Path, backup_dir: Path) -> ProvisionResult",
+      "purpose": "Adds the Importer ID column, or does nothing at all",
+      "pre": [
+        "check_structure passed"
+      ],
+      "post": [
+        "already present: the file is left byte-for-byte unmodified and no backup is taken (REQ-02 AC-02)",
+        "not writable: raises WorkbookNotWritable and the file is unchanged (REQ-02 AC-03)",
+        "otherwise: backup first, rewrite to a temporary file, then os.replace atomically",
+        "no cell outside the Importer ID column is altered (REQ-04 AC-03)"
+      ]
+    }
+  ]
+}

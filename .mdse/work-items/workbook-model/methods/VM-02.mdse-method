@@ -1,0 +1,32 @@
+{
+  "mdse": "2.2",
+  "kind": "Method",
+  "id": "VM-02",
+  "name": "ID column provisioning test",
+  "status": "draft",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "class": "verification",
+  "method": "test",
+  "automated": true,
+  "requirements": [
+    "REQ-02"
+  ],
+  "command": "pytest tests/test_id_column.py",
+  "passCriteria": [
+    {
+      "id": "PC-01",
+      "statement": "After provisioning, the table's declared range includes one additional column and every pre-existing row is empty in it"
+    },
+    {
+      "id": "PC-02",
+      "statement": "Provisioning a workbook that already has the column leaves the file byte-for-byte identical"
+    },
+    {
+      "id": "PC-03",
+      "statement": "Provisioning a non-writable workbook reports the failure and leaves the file unchanged"
+    }
+  ],
+  "evidenceKind": "test-output"
+}

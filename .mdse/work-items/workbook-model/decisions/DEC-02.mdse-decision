@@ -1,0 +1,40 @@
+{
+  "mdse": "2.2",
+  "kind": "Decision",
+  "id": "DEC-02",
+  "name": "Derived transaction identity: prefixed blake2b-128 over four normalised fields",
+  "status": "accepted",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "requirements": [
+    "REQ-03"
+  ],
+  "context": "REQ-03 requires a stable identity for every transaction. Rows the user typed by hand carry no importer ID, so identity cannot rest on the ID column alone, and the derived form must be identical across runs of an unchanged workbook while not silently merging two genuinely distinct rows.",
+  "chosen": "Where the importer ID cell is non-empty, the identity is that ID verbatim. Otherwise the identity is 'd-' + blake2b(digest_size=16).hexdigest() over the fields joined by \\x1f: date.isoformat(), the amount as a Decimal formatted to two places, the details with whitespace stripped and internal runs collapsed to single spaces, and the account stripped. Case is preserved. Two rows deriving the same identity are both returned, accompanied by an identity-collision ReadIssue.",
+  "rationale": "The 'd-' prefix makes a derived identity structurally incapable of colliding with a future importer-written ID. \\x1f as separator means no details text can forge a field boundary and fake a match. Whitespace normalisation satisfies REQ-03 AC-04 without merging records that differ in substance. Reporting collisions rather than resolving them keeps REQ-03 AC-03's 'genuine repeated purchase' case honest — this work item supplies identity, and CON-03 leaves matching to MS-02.",
+  "rejected": [
+    {
+      "alternative": "Include budget_type and budget_position in the derived identity",
+      "reason": "Collisions would be rarer, but correcting a transaction's category by hand in Excel would change its identity, and MS-02 would then read the corrected row as a new record."
+    },
+    {
+      "alternative": "Case-fold details before hashing",
+      "reason": "Would reduce false collisions across sources later, but can collapse two genuinely distinct workbook rows now. Deferred to MS-07, which owns cross-source identity."
+    },
+    {
+      "alternative": "Use the worksheet row number as identity",
+      "reason": "Not stable — sorting the table, or inserting a row, silently reassigns every identity below the change."
+    },
+    {
+      "alternative": "Resolve collisions by appending an occurrence index",
+      "reason": "Makes identity depend on read order, so deleting the first of two identical rows renumbers the second."
+    }
+  ],
+  "consequences": [
+    "Two identical rows share a derived identity by design; MS-02 must consume the collision issues rather than assume identity is unique.",
+    "Editing the details text of an ID-less row in Excel changes its derived identity, so MS-02 will see it as a new record until the row carries an importer ID.",
+    "blake2b-128 is not a cryptographic commitment here, only a compact deterministic digest; nothing depends on it being unforgeable."
+  ],
+  "decidedBy": "user"
+}

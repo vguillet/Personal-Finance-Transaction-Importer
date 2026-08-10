@@ -1,0 +1,53 @@
+{
+  "mdse": "2.2",
+  "kind": "Requirement",
+  "id": "REQ-03",
+  "name": "Stable identity for every transaction",
+  "status": "draft",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "keyword": "SHALL",
+  "statement": "The importer SHALL expose a stable identity for every transaction it reads — the importer ID where the row carries one, and otherwise a deterministic identity derived from the row's date, amount, details and account.",
+  "rationale": "Rows the user typed by hand will never carry an importer ID, so identity cannot depend on the ID column alone. A derived identity lets reconciliation reason about manual rows too, and determinism is what makes the same row match itself across runs.",
+  "priority": "must",
+  "userStories": ["US-02"],
+  "acceptanceCriteria": [
+    {
+      "id": "AC-01",
+      "kind": "happy-path",
+      "given": "a transaction row carrying the importer ID 'abc123'",
+      "when": "the importer reads it",
+      "then": "the transaction's identity SHALL be the importer ID 'abc123'"
+    },
+    {
+      "id": "AC-02",
+      "kind": "happy-path",
+      "given": "a transaction row with an empty importer ID column",
+      "when": "the importer reads the same unchanged workbook twice",
+      "then": "the derived identity SHALL be identical across both reads"
+    },
+    {
+      "id": "AC-03",
+      "kind": "edge-case",
+      "given": "two transaction rows with the same date, amount, details and account — a genuine repeated purchase",
+      "when": "the importer reads the workbook",
+      "then": "both rows SHALL be read as separate transactions, and their shared derived identity SHALL be reported as a collision rather than silently collapsing the two rows into one"
+    },
+    {
+      "id": "AC-04",
+      "kind": "edge-case",
+      "given": "two transaction rows differing only in the details text by leading or trailing whitespace",
+      "when": "the importer derives their identities",
+      "then": "the two identities SHALL be equal, because details are normalised for whitespace before derivation"
+    },
+    {
+      "id": "AC-05",
+      "kind": "failure-path",
+      "given": "a transaction row with no importer ID and an empty account",
+      "when": "the importer derives its identity",
+      "then": "the importer SHALL still produce a deterministic identity from the fields present and SHALL flag the row as having incomplete identity inputs"
+    }
+  ],
+  "verifiedBy": ["VM-03"]
+}

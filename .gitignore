@@ -1,0 +1,15 @@
+Ultimate Excel Personal Finance Suite/*
+
+# The user's own workbook location, never committed
+pfti.toml
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# macOS
+.DS_Store

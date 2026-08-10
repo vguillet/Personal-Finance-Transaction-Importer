@@ -1,0 +1,32 @@
+{
+  "mdse": "2.2",
+  "kind": "Method",
+  "id": "VM-07",
+  "name": "Budget position vocabulary test",
+  "status": "draft",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "class": "verification",
+  "method": "test",
+  "automated": true,
+  "requirements": [
+    "REQ-07"
+  ],
+  "command": "pytest tests/test_vocabularies.py -k budget",
+  "passCriteria": [
+    {
+      "id": "PC-01",
+      "statement": "Every position declared across the income, expenses, savings and debt tables is present with its budget type and category"
+    },
+    {
+      "id": "PC-02",
+      "statement": "A position absent from all four tables is reported as unrecognised"
+    },
+    {
+      "id": "PC-03",
+      "statement": "The same position name under two budget types yields two retained entries"
+    }
+  ],
+  "evidenceKind": "test-output"
+}

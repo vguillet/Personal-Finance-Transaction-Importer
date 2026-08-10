@@ -1,0 +1,14 @@
+{
+  "mdse": "2.2",
+  "kind": "Constraint",
+  "id": "CON-08",
+  "name": "Never touch the real workbook in tests",
+  "status": "active",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "type": "prohibition",
+  "statement": "The test suite SHALL NOT open the user's real workbook, and SHALL operate only on a copy of the demo workbook committed as a fixture.",
+  "reason": "A test that writes to the live financial record can destroy years of manual entry on any developer machine or CI run.",
+  "enforcement": "Fixture paths are confined to the test fixtures directory; no test references the workbook path from configuration."
+}

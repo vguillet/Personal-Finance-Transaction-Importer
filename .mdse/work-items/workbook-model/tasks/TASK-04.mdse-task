@@ -1,0 +1,105 @@
+{
+  "mdse": "2.2",
+  "kind": "Task",
+  "id": "TASK-04",
+  "name": "Transaction reader",
+  "status": "blocked",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "order": 4,
+  "type": "software",
+  "objective": "Read every data row of tbl_Transactions into the canonical model through openpyxl in read-only mode, reporting unreadable rows by row number rather than aborting.",
+  "priority": "high",
+  "milestone": "MS-01",
+  "capabilities": [
+    "write-code",
+    "run-tests"
+  ],
+  "eligibleActors": [
+    "agent-claude-code",
+    "person-victor"
+  ],
+  "requirements": [
+    "REQ-01"
+  ],
+  "design": "DESIGN",
+  "decisions": [
+    "DEC-01",
+    "DEC-03"
+  ],
+  "constraints": [
+    "CON-02",
+    "CON-05",
+    "CON-06",
+    "CON-08"
+  ],
+  "dependsOn": [
+    "TASK-02",
+    "TASK-03"
+  ],
+  "designReferences": [
+    {
+      "section": "components",
+      "item": "WorkbookReader"
+    },
+    {
+      "section": "internalInterfaces",
+      "item": "read_transactions"
+    },
+    {
+      "section": "dataFlows",
+      "item": "Read the workbook"
+    }
+  ],
+  "files": [
+    {
+      "path": "src/pfti/reader.py",
+      "action": "create",
+      "reason": "read_workbook and read_transactions"
+    },
+    {
+      "path": "tests/test_workbook_reader.py",
+      "action": "create"
+    }
+  ],
+  "verifiedBy": [
+    "VM-01"
+  ],
+  "acceptanceCriteria": [
+    "REQ-01#AC-01",
+    "REQ-01#AC-02",
+    "REQ-01#AC-03",
+    "REQ-01#AC-04"
+  ],
+  "doneCriteria": [
+    {
+      "id": "DC-01",
+      "statement": "Reading the committed demo fixture yields exactly 959 transactions, matching tbl_Transactions ref C15:N974"
+    },
+    {
+      "id": "DC-02",
+      "statement": "A spot-checked row's date, amount, details, account, budget type and budget position equal the fixture cell values exactly, with amount a Decimal"
+    },
+    {
+      "id": "DC-03",
+      "statement": "A table with a header row and no data rows yields zero transactions and raises nothing"
+    },
+    {
+      "id": "DC-04",
+      "statement": "A row whose Budget Position cell is empty reads as budget_position None — not skipped, not defaulted"
+    },
+    {
+      "id": "DC-05",
+      "statement": "A row whose Date cell holds a non-date yields an unreadable-value ReadIssue carrying that row number, and every remaining row is still read"
+    },
+    {
+      "id": "DC-06",
+      "statement": "The workbook file is byte-for-byte identical before and after a read, and openpyxl save() appears nowhere in the module"
+    },
+    {
+      "id": "DC-07",
+      "statement": "`pytest tests/test_workbook_reader.py` passes"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "mdse": "2.2",
+  "kind": "Roadmap",
+  "id": "ROADMAP",
+  "name": "Personal Finance Transaction Importer roadmap",
+  "status": "current",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "description": "Sequenced riskiest-first: understand the workbook, prove reconciliation, then drive one source end-to-end before broadening to many.",
+  "milestones": [
+    {
+      "id": "MS-01",
+      "name": "Workbook model",
+      "goal": "Read the existing workbook into a canonical transaction model \u2014 transactions plus the account and budget-position vocabularies \u2014 and provision the importer-owned ID column that gives every transaction a stable identity.",
+      "state": "in-progress",
+      "order": 1,
+      "workItems": [
+        "WI-workbook-model"
+      ]
+    },
+    {
+      "id": "MS-02",
+      "name": "Reconciliation engine",
+      "goal": "Matching, duplicate detection and change detection proven against real overlapping exports. Pure logic, no writes. Addresses NEED-02 and NEED-09.",
+      "state": "planned",
+      "order": 2,
+      "workItems": []
+    },
+    {
+      "id": "MS-03",
+      "name": "First source end-to-end",
+      "goal": "Drive one bank's file export all the way through: ingest, normalise, reconcile, back up, dry-run, write, report. Proves the whole pipeline. Addresses NEED-01, NEED-05 and NEED-08.",
+      "state": "planned",
+      "order": 3,
+      "workItems": []
+    },
+    {
+      "id": "MS-08",
+      "name": "Rule-based budget position classification",
+      "goal": "Assign imported transactions to the right budget position automatically via user-authored rules, leaving unmatched transactions unclassified for review, and allowing rules to reclassify already-imported transactions.",
+      "state": "planned",
+      "order": 4,
+      "workItems": [],
+      "notes": "Progressive automation: known transactions classify themselves, only unfamiliar or ambiguous ones need attention. Consumes the budget-position vocabulary read by MS-01."
+    },
+    {
+      "id": "MS-04",
+      "name": "Guided source setup",
+      "goal": "Register a source \u2014 retrieval method, data type, workbook mapping \u2014 without touching existing integrations, so the second and third source are cheap to add. Addresses NEED-03.",
+      "state": "planned",
+      "order": 5,
+      "workItems": []
+    },
+    {
+      "id": "MS-05",
+      "name": "Automated retrieval",
+      "goal": "API-backed sources with credentials in the OS keyring, importing unattended on a schedule. Addresses NEED-04 and NEED-06.",
+      "state": "planned",
+      "order": 6,
+      "workItems": []
+    },
+    {
+      "id": "MS-06",
+      "name": "Beyond transactions",
+      "goal": "Balances, positions and valuations imported into their own sheets. Multi-currency is deliberately excluded \u2014 the workbook's Amount column carries no currency.",
+      "state": "planned",
+      "order": 7,
+      "workItems": []
+    },
+    {
+      "id": "MS-07",
+      "name": "Cross-source identity",
+      "goal": "Recognise when two different sources or retrieval methods refer to the same underlying financial record, and avoid duplicating it. Addresses NEED-07.",
+      "state": "planned",
+      "order": 8,
+      "workItems": []
+    }
+  ],
+  "backlog": [
+    {
+      "name": "Local web UI for source setup and import review",
+      "rationale": "The guided setup and import report are both easier to read in a browser than a terminal; stays local-only.",
+      "priority": "medium"
+    },
+    {
+      "name": "Import history browser",
+      "rationale": "Inspect past ImportReports to answer 'when did this transaction first appear?'",
+      "priority": "low"
+    }
+  ]
+}

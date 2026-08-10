@@ -1,0 +1,32 @@
+{
+  "mdse": "2.2",
+  "kind": "Method",
+  "id": "VM-09",
+  "name": "Open the modified workbook in Excel",
+  "status": "draft",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "class": "verification",
+  "method": "inspection",
+  "automated": false,
+  "requirements": [
+    "REQ-04"
+  ],
+  "procedure": "Open a copy of the demo workbook that has had the ID column provisioned in Microsoft Excel. Confirm Excel reports no repair or recovery prompt, the Budget and Net Worth dashboards render, and the calculated columns of tbl_Transactions show computed values rather than errors.",
+  "passCriteria": [
+    {
+      "id": "PC-01",
+      "statement": "Excel opens the file with no repair prompt and no error dialog"
+    },
+    {
+      "id": "PC-02",
+      "statement": "The Budget Dashboard and NW Dashboard sheets render with populated charts"
+    },
+    {
+      "id": "PC-03",
+      "statement": "No cell in tbl_Transactions displays a formula error value"
+    }
+  ],
+  "evidenceKind": "inspection-report"
+}

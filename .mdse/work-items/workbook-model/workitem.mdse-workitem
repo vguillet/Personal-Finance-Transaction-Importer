@@ -1,0 +1,90 @@
+{
+  "mdse": "2.2",
+  "kind": "WorkItem",
+  "id": "WI-workbook-model",
+  "name": "Workbook model",
+  "status": "taskified",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "slug": "workbook-model",
+  "purpose": "Give the importer a faithful, in-memory view of the Ultimate Personal Finance Suite workbook — every existing transaction with a stable identity, plus the account and budget-position vocabularies that give those transactions meaning — so later milestones reconcile against reality rather than guess at it.",
+  "userStories": [
+    {
+      "id": "US-01",
+      "role": "workbook owner",
+      "capability": "have the importer read my existing transactions",
+      "benefit": "it knows what I already have before it proposes adding anything"
+    },
+    {
+      "id": "US-02",
+      "role": "workbook owner",
+      "capability": "have every transaction the importer writes carry a stable identity",
+      "benefit": "re-running an import can never duplicate a row it already wrote"
+    },
+    {
+      "id": "US-03",
+      "role": "workbook owner",
+      "capability": "have the importer know which accounts and budget positions my workbook recognises",
+      "benefit": "it can warn me when a source refers to something my workbook has never heard of"
+    },
+    {
+      "id": "US-04",
+      "role": "workbook owner",
+      "capability": "have the importer ID column added without disturbing anything else in my workbook",
+      "benefit": "adopting the importer costs me nothing I can see"
+    }
+  ],
+  "requirements": [
+    "REQ-01",
+    "REQ-02",
+    "REQ-03",
+    "REQ-04",
+    "REQ-05",
+    "REQ-06",
+    "REQ-07",
+    "REQ-08",
+    "REQ-09"
+  ],
+  "constraints": [
+    "CON-01",
+    "CON-02",
+    "CON-03",
+    "CON-04",
+    "CON-05",
+    "CON-06",
+    "CON-07",
+    "CON-08"
+  ],
+  "design": "DESIGN",
+  "decisions": [
+    "DEC-01",
+    "DEC-02",
+    "DEC-03",
+    "DEC-04",
+    "DEC-05",
+    "DEC-06",
+    "DEC-07"
+  ],
+  "tasks": [
+    "TASK-01",
+    "TASK-02",
+    "TASK-03",
+    "TASK-04",
+    "TASK-05",
+    "TASK-06",
+    "TASK-07"
+  ],
+  "methods": [
+    "VM-01",
+    "VM-02",
+    "VM-03",
+    "VM-04",
+    "VM-05",
+    "VM-06",
+    "VM-07",
+    "VM-08",
+    "VM-09"
+  ],
+  "testingApproach": "selective-TDD",
+  "testingRationale": "TDD for the identity derivation and the workbook reader, where the expected output is precise and the cost of being wrong is duplicated financial records. Test-after for configuration loading and CLI glue."
+}

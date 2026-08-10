@@ -1,0 +1,102 @@
+{
+  "mdse": "2.2",
+  "kind": "Task",
+  "id": "TASK-02",
+  "name": "Structure check and the `pfti check` command",
+  "status": "blocked",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "order": 2,
+  "type": "software",
+  "objective": "Verify the workbook has the expected sheets, tables and columns before anything reads or writes it, and fail loudly naming what is missing.",
+  "priority": "high",
+  "milestone": "MS-01",
+  "capabilities": [
+    "write-code",
+    "run-tests"
+  ],
+  "eligibleActors": [
+    "agent-claude-code",
+    "person-victor"
+  ],
+  "requirements": [
+    "REQ-08"
+  ],
+  "design": "DESIGN",
+  "constraints": [
+    "CON-08"
+  ],
+  "dependsOn": [
+    "TASK-01"
+  ],
+  "designReferences": [
+    {
+      "section": "components",
+      "item": "StructureCheck"
+    },
+    {
+      "section": "internalInterfaces",
+      "item": "check_structure"
+    },
+    {
+      "section": "dataFlows",
+      "item": "Refuse an unrecognised workbook"
+    }
+  ],
+  "files": [
+    {
+      "path": "src/pfti/structure.py",
+      "action": "create",
+      "reason": "StructureCheck and StructureReport"
+    },
+    {
+      "path": "src/pfti/cli.py",
+      "action": "create",
+      "reason": "argparse entry point; `pfti check` subcommand"
+    },
+    {
+      "path": "tests/test_structure_check.py",
+      "action": "create"
+    }
+  ],
+  "verifiedBy": [
+    "VM-08"
+  ],
+  "acceptanceCriteria": [
+    "REQ-08#AC-01",
+    "REQ-08#AC-02",
+    "REQ-08#AC-03",
+    "REQ-08#AC-04"
+  ],
+  "doneCriteria": [
+    {
+      "id": "DC-01",
+      "statement": "check_structure returns ok=True for the committed demo fixture"
+    },
+    {
+      "id": "DC-02",
+      "statement": "A workbook with no tbl_Transactions returns ok=False and report.missing names the table; the file is not opened for writing"
+    },
+    {
+      "id": "DC-03",
+      "statement": "A workbook whose tbl_Transactions lacks the Account column returns ok=False and report.missing names 'Account'"
+    },
+    {
+      "id": "DC-04",
+      "statement": "A tbl_Transactions carrying an extra unknown column still returns ok=True"
+    },
+    {
+      "id": "DC-05",
+      "statement": "The expected structure asserted matches IFC-workbook-structure's tolerances exactly, including tbl_Assets, tbl_Liabilities and the four Budget-sheet tables"
+    },
+    {
+      "id": "DC-06",
+      "statement": "`pfti check` exits 0 on a conforming workbook and non-zero naming what is missing otherwise"
+    },
+    {
+      "id": "DC-07",
+      "statement": "`pytest tests/test_structure_check.py` passes"
+    }
+  ]
+}
