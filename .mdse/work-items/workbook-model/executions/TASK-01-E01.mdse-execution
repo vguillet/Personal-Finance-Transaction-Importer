@@ -1,0 +1,132 @@
+{
+  "mdse": "2.2",
+  "kind": "Execution",
+  "id": "TASK-01-E01",
+  "name": "Execution of TASK-01",
+  "status": "succeeded",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "task": "TASK-01",
+  "attempt": 1,
+  "participants": [
+    { "actor": "agent-claude-code", "roles": ["performer"], "session": "94cef006" },
+    { "actor": "person-victor", "roles": ["initiator"] }
+  ],
+  "startedAt": "2026-08-10",
+  "completedAt": "2026-08-10",
+  "summary": "Stood up the pfti package with its error hierarchy and DEC-07 configuration resolution, committed the vendor demo workbook verbatim as the test fixture, and built the four broken variants from it at test time per DEC-06. CON-08 is enforced by an autouse fixture that redirects $PFTI_CONFIG, $HOME and the working directory into tmp_path.",
+  "commits": [
+    {
+      "hash": "2a74c6a",
+      "message": "chore: commit the mdse project model and repository scaffolding",
+      "type": "chore"
+    },
+    {
+      "hash": "bdb94e0",
+      "message": "feat(workbook-model): package skeleton, error hierarchy and config resolution (REQ-09)",
+      "type": "feat"
+    },
+    {
+      "hash": "52a1ac0",
+      "message": "test(workbook-model): commit the demo workbook fixture and derive its broken variants (REQ-09)",
+      "type": "test"
+    }
+  ],
+  "filesChanged": [
+    { "path": "pyproject.toml", "action": "create" },
+    { "path": "src/pfti/__init__.py", "action": "create" },
+    { "path": "src/pfti/errors.py", "action": "create" },
+    { "path": "src/pfti/config.py", "action": "create" },
+    { "path": "tests/conftest.py", "action": "create" },
+    { "path": "tests/fixtures/workbooks/demo.xlsx", "action": "create" },
+    { "path": "tests/fixtures/variants.py", "action": "create" },
+    { "path": "tests/test_config.py", "action": "create" },
+    { "path": "tests/test_fixtures.py", "action": "create" },
+    { "path": ".gitignore", "action": "modify" }
+  ],
+  "testing": {
+    "approach": "test-after",
+    "testsAdded": [
+      "test_candidate_order_is_env_then_project_then_user",
+      "test_env_config_wins_over_project_and_user",
+      "test_project_config_wins_over_user",
+      "test_user_config_is_used_when_it_is_the_only_one",
+      "test_an_env_var_naming_a_missing_file_falls_through",
+      "test_configured_path_naming_an_existing_file_is_used",
+      "test_relative_workbook_path_resolves_against_the_config_file",
+      "test_tilde_in_workbook_path_expands",
+      "test_explicit_path_bypasses_discovery",
+      "test_backup_dir_defaults_beside_the_workbook",
+      "test_configured_backup_dir_is_used",
+      "test_missing_workbook_reports_the_path_it_tried",
+      "test_no_configuration_anywhere_names_every_path_searched",
+      "test_no_configuration_does_not_guess_a_workbook",
+      "test_configuration_without_workbook_path_is_not_a_configuration",
+      "test_fixture_is_the_vendor_demo_workbook_verbatim",
+      "test_fixture_opens_with_the_expected_part_count",
+      "test_fixture_lives_inside_the_fixtures_directory",
+      "test_locate_parts_resolves_the_transactions_sheet_and_table",
+      "test_locate_parts_raises_for_an_unknown_sheet",
+      "test_all_four_variants_are_built",
+      "test_a_variant_changes_only_the_parts_it_claims_to",
+      "test_empty_table_variant_has_a_header_and_no_data_rows",
+      "test_missing_table_variant_has_no_transactions_table",
+      "test_missing_account_column_variant_drops_only_that_column",
+      "test_non_date_cell_variant_puts_text_in_the_first_date_cell",
+      "test_an_unknown_variant_name_is_rejected"
+    ],
+    "passed": 30,
+    "failed": 0,
+    "skipped": 0
+  },
+  "implementationDeviations": [
+    {
+      "rule": 3,
+      "type": "blocking",
+      "found": "The task declares DC-07 (fixture is the vendor workbook verbatim, 126 parts) and DC-08 (all four variants build), but none of its declared files would have asserted either — tests/test_config.py covers only configuration.",
+      "action": "Added tests/test_fixtures.py beyond the declared file list, pinning the fixture by SHA-256 and asserting each variant carries the specific damage its name claims, plus that every part the builder does not target stays byte-identical.",
+      "resolved": true,
+      "specGap": true
+    },
+    {
+      "rule": 3,
+      "type": "blocking",
+      "found": ".gitignore covered only the vendor workbook directory, so the first commit would have swept in .venv/, __pycache__/, egg-info and .DS_Store — and pfti.toml, which by DEC-07 holds the user's real workbook location.",
+      "action": "Extended .gitignore with Python build artefacts, .DS_Store and pfti.toml. tests/fixtures/ remains uncovered, as DEC-06 requires.",
+      "resolved": true
+    },
+    {
+      "rule": 3,
+      "type": "blocking",
+      "found": "The repository had no commits at all, so the mdse model, CLAUDE.md and editor configuration were untracked and there was no base to branch from.",
+      "action": "Committed the pre-existing scaffolding as a separate chore commit before any task work, then branched work-item/workbook-model off main per the project's branchFormat convention.",
+      "resolved": true
+    }
+  ],
+  "difficulties": [
+    {
+      "issue": "DEC-06 has the variant builder share the production package rewrite, but rewrite_package does not exist until TASK-07, which TASK-01 does not depend on.",
+      "resolution": "No deviation was needed — TASK-07 already lists tests/fixtures/variants.py with action 'update' and the reason 'variant builder switches to the real rewrite_package once it exists'. TASK-01 therefore ships a self-contained part-by-part rewriter, documented as temporary in the module docstring."
+    },
+    {
+      "issue": "A single regex over <row> elements truncated rows at the first self-closing <c/> inside them, silently producing an 'empty-table' variant that was not empty.",
+      "resolution": "Split the pattern into a self-closing alternative and a bounded <row ...>...</row> alternative, and made every variant edit assert it applied exactly once so a future fixture update fails loudly instead of yielding a non-broken variant."
+    },
+    {
+      "issue": "The 'missing Account column' variant cannot drop a column from the table definition without shifting a thousand rows of worksheet cells.",
+      "resolution": "Edited the table part only — the Account tableColumn goes and the table narrows by one column at its right edge. The structure check reads the table definition and fails before any row is read, so shifting cells would buy nothing; the limitation is documented on the builder."
+    }
+  ],
+  "doneCriteria": [
+    { "id": "DC-01", "met": true },
+    { "id": "DC-02", "met": true },
+    { "id": "DC-03", "met": true },
+    { "id": "DC-04", "met": true },
+    { "id": "DC-05", "met": true },
+    { "id": "DC-06", "met": true },
+    { "id": "DC-07", "met": true },
+    { "id": "DC-08", "met": true }
+  ],
+  "notes": "DC-07 is asserted against a pinned SHA-256 rather than by comparing with the vendor file, because 'Ultimate Excel Personal Finance Suite/' is gitignored and absent from a fresh clone. DC-01 was verified by cloning the branch into a clean directory, running pip install -e .[dev] and pytest there: 30 passed. All four variants were additionally confirmed to load in openpyxl with the expected damage."
+}

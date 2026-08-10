@@ -3,7 +3,7 @@
   "kind": "Task",
   "id": "TASK-01",
   "name": "Project skeleton, configuration and the workbook test fixture",
-  "status": "pending",
+  "status": "done",
   "createdAt": "2026-08-10",
   "updatedAt": "2026-08-10",
   "workItem": "WI-workbook-model",

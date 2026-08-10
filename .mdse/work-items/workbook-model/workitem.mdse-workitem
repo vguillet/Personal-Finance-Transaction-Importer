@@ -3,7 +3,7 @@
   "kind": "WorkItem",
   "id": "WI-workbook-model",
   "name": "Workbook model",
-  "status": "taskified",
+  "status": "implementing",
   "createdAt": "2026-08-10",
   "updatedAt": "2026-08-10",
   "slug": "workbook-model",
@@ -73,6 +73,9 @@
     "TASK-05",
     "TASK-06",
     "TASK-07"
+  ],
+  "executions": [
+    "TASK-01-E01"
   ],
   "methods": [
     "VM-01",
