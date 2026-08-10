@@ -13,6 +13,7 @@ from pathlib import Path
 
 from .config import Config, load_config
 from .errors import PftiError
+from .reader import read_workbook
 from .structure import check_structure
 from .workbook.writer.id_column import provision_id_column
 
@@ -38,6 +39,9 @@ def build_parser() -> argparse.ArgumentParser:
     subcommands.add_parser(
         "init-id-column", help="add the Importer ID column to tbl_Transactions, if absent"
     )
+    subcommands.add_parser(
+        "read", help="read transactions and the account/budget-position vocabularies"
+    )
     return parser
 
 
@@ -55,6 +59,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _check(config.workbook_path)
     if args.command == "init-id-column":
         return _init_id_column(config)
+    if args.command == "read":
+        return _read(config.workbook_path)
 
     raise AssertionError(f"Unhandled command {args.command!r}")  # pragma: no cover
 
@@ -84,6 +90,21 @@ def _init_id_column(config: Config) -> int:
         print(f"Importer ID column added to {result.path}. Backup: {result.backup_path}")
     else:
         print(f"{result.path} already has the Importer ID column; nothing to do.")
+    return EXIT_OK
+
+
+def _read(workbook_path: Path) -> int:
+    report = check_structure(workbook_path)
+    if not report.ok:
+        print(report.describe(), file=sys.stderr)
+        return EXIT_STRUCTURE
+
+    model = read_workbook(workbook_path)
+    print(f"Transactions: {len(model.transactions)}")
+    print(f"Accounts: {len(model.accounts.by_name)}")
+    print(f"Budget positions: {len(model.budget_positions.by_key)}")
+    for issue in sorted(model.issues, key=lambda i: i.row):
+        print(f"  row {issue.row}: [{issue.kind}] {issue.message}")
     return EXIT_OK
 
 

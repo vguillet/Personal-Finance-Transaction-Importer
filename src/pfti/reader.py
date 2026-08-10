@@ -1,12 +1,9 @@
-"""Reads the workbook into the canonical model (REQ-01).
+"""Reads the workbook into the canonical model (REQ-01, REQ-06, REQ-07).
 
 Read-only in the sense that matters: openpyxl's ``save()`` is never called
 anywhere in this module, so the file on disk is byte-for-byte unchanged by a
 read (REQ-04 AC-01) — that guarantee is checked by TASK-04's own tests, not
 merely claimed.
-
-TASK-05 extends ``read_workbook`` to also populate the account and
-budget-position vocabularies; here it assembles transactions alone.
 """
 
 from __future__ import annotations
@@ -14,7 +11,7 @@ from __future__ import annotations
 import datetime
 import decimal
 import warnings
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -25,14 +22,38 @@ from openpyxl.worksheet.table import Table
 from openpyxl.worksheet.worksheet import Worksheet
 
 from .identity import RawTransactionRow, assign_identities
-from .model import ReadIssue, Transaction, WorkbookModel
+from .model import (
+    Account,
+    AccountKind,
+    AccountVocabulary,
+    BudgetPosition,
+    BudgetType,
+    BudgetPositionVocabulary,
+    ReadIssue,
+    Transaction,
+    WorkbookModel,
+)
 from .structure import TRANSACTIONS_SHEET, TRANSACTIONS_TABLE
 
 _COLUMN_NAMES = ("Date", "Amount", "Details", "Account", "Budget Type", "Budget Position")
 
+#: (table name, sheet, account kind) — tbl_Assets and tbl_Liabilities on Net Worth.
+_ACCOUNT_TABLES: tuple[tuple[str, str, AccountKind], ...] = (
+    ("tbl_Assets", "Net Worth", "asset"),
+    ("tbl_Liabilities", "Net Worth", "liability"),
+)
+
+#: (table name, sheet, budget type) — the four Budget-sheet tables.
+_BUDGET_POSITION_TABLES: tuple[tuple[str, str, BudgetType], ...] = (
+    ("tbl_Income", "Budget", "Income"),
+    ("tbl_Expenses", "Budget", "Expenses"),
+    ("tbl_Savings", "Budget", "Savings"),
+    ("tbl_Debt", "Budget", "Debt"),
+)
+
 
 def read_workbook(path: Path) -> WorkbookModel:
-    """The whole read path in one call: gate on structure, then read transactions.
+    """The whole read path in one call: gate on structure, then read everything.
 
     Requires ``check_structure(path)`` to already pass — callers that skip
     that gate get whatever a malformed table happens to produce, which is why
@@ -43,7 +64,14 @@ def read_workbook(path: Path) -> WorkbookModel:
         worksheet = workbook[TRANSACTIONS_SHEET]
         table = worksheet.tables[TRANSACTIONS_TABLE]
         transactions, issues = read_transactions(worksheet, table)
-    return WorkbookModel(transactions=transactions, issues=issues)
+        accounts = read_account_vocabulary(workbook)
+        budget_positions = read_budget_position_vocabulary(workbook)
+    return WorkbookModel(
+        transactions=transactions,
+        accounts=accounts,
+        budget_positions=budget_positions,
+        issues=issues,
+    )
 
 
 def read_transactions(ws: Worksheet, table: Table) -> tuple[list[Transaction], list[ReadIssue]]:
@@ -136,6 +164,92 @@ def _as_text_or_none(value: object) -> str | None:
         return None
     text = str(value).strip()
     return text or None
+
+
+def read_account_vocabulary(wb: Workbook) -> AccountVocabulary:
+    """Read the accounts the workbook recognises from tbl_Assets and tbl_Liabilities.
+
+    A table with a header row and no data rows contributes nothing — a
+    workbook declaring no accounts at all yields an empty vocabulary without
+    raising (REQ-06 AC-03).
+    """
+    entries: list[tuple[str, str, AccountKind]] = []
+    for table_name, sheet_name, kind in _ACCOUNT_TABLES:
+        ws = wb[sheet_name]
+        table = ws.tables[table_name]
+        for category, name in _read_two_column_rows(ws, table):
+            if name:
+                entries.append((name, category, kind))
+    return _merge_accounts(entries)
+
+
+def read_budget_position_vocabulary(wb: Workbook) -> BudgetPositionVocabulary:
+    """Read the budget positions from tbl_Income, tbl_Expenses, tbl_Savings and tbl_Debt.
+
+    The same name declared under two budget types yields two retained
+    entries, keyed by (budget_type, name) per DEC-04 — never one overwriting
+    the other (REQ-07 AC-03).
+    """
+    entries: list[tuple[BudgetType, str, str]] = []
+    for table_name, sheet_name, budget_type in _BUDGET_POSITION_TABLES:
+        ws = wb[sheet_name]
+        table = ws.tables[table_name]
+        for category, name in _read_two_column_rows(ws, table):
+            if name:
+                entries.append((budget_type, name, category))
+    return _merge_budget_positions(entries)
+
+
+def _merge_accounts(entries: Iterable[tuple[str, str, AccountKind]]) -> AccountVocabulary:
+    """Assemble an ``AccountVocabulary`` from (name, category, kind) triples.
+
+    Kept separate from the workbook-reading loop so the merge behaviour is
+    directly unit-testable without an openpyxl fixture. Two entries sharing a
+    name is a real ambiguity DEC-04 flags as a consequence rather than a
+    tested requirement of this task — the first declaration wins and later
+    ones are silently dropped, which is a spec gap (see this execution's
+    deviation record) rather than a considered design choice.
+    """
+    by_name: dict[str, Account] = {}
+    for name, category, kind in entries:
+        if name in by_name:
+            continue
+        by_name[name] = Account(name=name, category=category, kind=kind)
+    return AccountVocabulary(by_name=by_name)
+
+
+def _merge_budget_positions(
+    entries: Iterable[tuple[BudgetType, str, str]],
+) -> BudgetPositionVocabulary:
+    """Assemble a ``BudgetPositionVocabulary`` from (budget_type, name, category) triples.
+
+    Kept separate from the workbook-reading loop for the same reason as
+    ``_merge_accounts``: DC-06 (a name repeated under two budget types is
+    retained twice) is a property of this merge, testable without a
+    synthetic workbook.
+    """
+    by_key: dict[tuple[BudgetType, str], BudgetPosition] = {}
+    for budget_type, name, category in entries:
+        by_key[(budget_type, name)] = BudgetPosition(
+            name=name, budget_type=budget_type, category=category
+        )
+    return BudgetPositionVocabulary(by_key=by_key)
+
+
+def _read_two_column_rows(ws: Worksheet, table: Table) -> Iterator[tuple[str, str]]:
+    """Yield (category, name) for every data row of a Category/<Type> table.
+
+    Every vocabulary table — tbl_Assets, tbl_Liabilities and the four
+    Budget-sheet tables — shares this two-column shape. A row whose second
+    column is empty is skipped rather than yielded as a nameless entry.
+    """
+    min_col, min_row, _, max_row = range_boundaries(table.ref)
+    for row in range(min_row + 1, max_row + 1):
+        category = ws.cell(row=row, column=min_col).value
+        name = ws.cell(row=row, column=min_col + 1).value
+        if name is None or not str(name).strip():
+            continue
+        yield (str(category).strip() if category else "", str(name).strip())
 
 
 @contextmanager

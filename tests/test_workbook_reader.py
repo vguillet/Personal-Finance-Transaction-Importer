@@ -28,6 +28,16 @@ def test_read_workbook_yields_exactly_959_transactions(demo_workbook):
     assert len(model.transactions) == EXPECTED_ROW_COUNT
 
 
+def test_read_workbook_also_populates_both_vocabularies(demo_workbook):
+    """TASK-05 — read_workbook returns a populated WorkbookModel, not transactions alone."""
+    model = read_workbook(demo_workbook)
+
+    assert len(model.accounts.by_name) == 18
+    assert len(model.budget_positions.by_key) == 30
+    assert model.accounts.recognises("Bank Account")
+    assert model.budget_positions.recognises("Employment (Net)")
+
+
 def test_a_spot_checked_row_matches_the_fixture_exactly(demo_workbook):
     model = read_workbook(demo_workbook)
 
