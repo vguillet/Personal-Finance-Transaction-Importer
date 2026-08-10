@@ -5,7 +5,7 @@
   "name": "Personal Finance Transaction Importer product definition",
   "status": "current",
   "createdAt": "2026-08-10",
-  "updatedAt": "2026-08-10",
+  "updatedAt": "2026-08-11",
   "problem": "Keeping an Excel-based personal finance workbook current means repeatedly logging into each bank, broker and platform, downloading exports, reviewing them, and copy-pasting rows into the right sheets. It is tedious and error-prone, and because consecutive exports cover overlapping periods, duplicates and gaps are easy to introduce.",
   "valueProposition": "Configure a financial source once; from then on the importer retrieves, reconciles, merges and imports only the records that are missing — keeping Excel as the primary financial environment while never sending financial data or credentials off the user's machine.",
   "targetUsers": [
@@ -25,11 +25,31 @@
     }
   ],
   "successMeasures": [
-    { "measure": "Records added when importing an export that overlaps existing data by 80%", "target": "exactly the 20% new records, 0 duplicates", "current": "unmeasured" },
-    { "measure": "Time to configure a new financial source", "target": "< 15 minutes", "current": "unmeasured" },
-    { "measure": "Outbound network destinations other than the financial institution itself", "target": "0", "current": "unmeasured" },
-    { "measure": "Imports preceded by a workbook backup and offering a dry-run", "target": "100%", "current": "unmeasured" },
-    { "measure": "Workbook formulas, formatting and manual edits surviving an import intact", "target": "100%", "current": "unmeasured" }
+    {
+      "measure": "Records added when importing an export that overlaps existing data by 80%",
+      "target": "exactly the 20% new records, 0 duplicates",
+      "current": "unmeasured"
+    },
+    {
+      "measure": "Time to configure a new financial source",
+      "target": "< 15 minutes",
+      "current": "unmeasured"
+    },
+    {
+      "measure": "Outbound network destinations other than the financial institution itself",
+      "target": "0",
+      "current": "unmeasured"
+    },
+    {
+      "measure": "Imports preceded by a workbook backup and offering a dry-run",
+      "target": "100%",
+      "current": "unmeasured"
+    },
+    {
+      "measure": "Workbook formulas, formatting and manual edits surviving an import intact",
+      "target": "100%",
+      "current": "ID-column provisioning verified byte-preserving (VER-01): exactly 2/126 parts changed, all formulas, both array formulas and all named ranges intact. Full import-path measurement pending MS-03."
+    }
   ],
   "nonGoals": [
     "Not a replacement for the Excel workbook — Excel remains the user's financial management environment.",

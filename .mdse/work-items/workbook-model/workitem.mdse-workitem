@@ -3,9 +3,9 @@
   "kind": "WorkItem",
   "id": "WI-workbook-model",
   "name": "Workbook model",
-  "status": "verified",
+  "status": "reconciled",
   "createdAt": "2026-08-10",
-  "updatedAt": "2026-08-10",
+  "updatedAt": "2026-08-11",
   "slug": "workbook-model",
   "purpose": "Give the importer a faithful, in-memory view of the Ultimate Personal Finance Suite workbook — every existing transaction with a stable identity, plus the account and budget-position vocabularies that give those transactions meaning — so later milestones reconcile against reality rather than guess at it.",
   "userStories": [

@@ -5,18 +5,19 @@
   "name": "Personal Finance Transaction Importer roadmap",
   "status": "current",
   "createdAt": "2026-08-10",
-  "updatedAt": "2026-08-10",
+  "updatedAt": "2026-08-11",
   "description": "Sequenced riskiest-first: understand the workbook, prove reconciliation, then drive one source end-to-end before broadening to many.",
   "milestones": [
     {
       "id": "MS-01",
       "name": "Workbook model",
       "goal": "Read the existing workbook into a canonical transaction model \u2014 transactions plus the account and budget-position vocabularies \u2014 and provision the importer-owned ID column that gives every transaction a stable identity.",
-      "state": "in-progress",
+      "state": "delivered",
       "order": 1,
       "workItems": [
         "WI-workbook-model"
-      ]
+      ],
+      "deliveredDate": "2026-08-10"
     },
     {
       "id": "MS-02",

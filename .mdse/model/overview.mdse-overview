@@ -5,15 +5,42 @@
   "name": "Personal Finance Transaction Importer overview",
   "status": "current",
   "createdAt": "2026-08-10",
-  "updatedAt": "2026-08-10",
+  "updatedAt": "2026-08-11",
   "summary": "Personal Finance Transaction Importer is a local-first automation layer between a user's financial institutions and their existing 'Ultimate Personal Finance Suite' Excel workbook. It retrieves transaction and position data from configured sources — some via API, some from manually downloaded files — normalises it, reconciles it against what the workbook already contains, and writes only the records that are genuinely new, reporting clearly on what it did.",
-  "capabilities": [],
-  "entryPoints": [],
-  "currentState": "Greenfield. No commits on main and no source code. The repository currently holds only the target Excel workbook under 'Ultimate Excel Personal Finance Suite/', which is gitignored and is the integration target rather than a build artifact.",
+  "capabilities": [
+    {
+      "name": "Read workbook transactions and controlled vocabularies",
+      "description": "Reads tbl_Transactions plus the account and budget-position vocabularies into a canonical in-memory model, leaving the workbook file untouched.",
+      "state": "implemented",
+      "entryPoints": ["src/pfti/cli.py", "src/pfti/reader.py"]
+    },
+    {
+      "name": "Verify workbook structure before any operation",
+      "description": "Checks every expected sheet, table and column is present before a read or write proceeds, naming what is missing when it does not.",
+      "state": "implemented",
+      "entryPoints": ["src/pfti/structure.py"]
+    },
+    {
+      "name": "Provision a stable importer-owned ID column",
+      "description": "Widens tbl_Transactions by one Importer ID column via a byte-preserving OOXML rewrite, backing up first and touching no other cell.",
+      "state": "implemented",
+      "entryPoints": ["src/pfti/workbook/writer/id_column.py", "src/pfti/workbook/writer/package.py"]
+    },
+    {
+      "name": "Deterministic transaction identity with collision detection",
+      "description": "Derives a stable identity per transaction — the importer ID verbatim, or a deterministic hash of its fields — and reports collisions rather than silently resolving them.",
+      "state": "implemented",
+      "entryPoints": ["src/pfti/identity.py"]
+    }
+  ],
+  "entryPoints": [
+    { "path": "src/pfti/cli.py", "description": "Command-line entry point: pfti check | read | init-id-column." }
+  ],
+  "currentState": "MS-01 (Workbook model) delivered: the importer can check workbook structure, read transactions and both controlled vocabularies, derive deterministic transaction identity, and provision the importer-owned ID column via a byte-preserving OOXML rewrite. No source adapters, reconciliation or scheduling yet.",
   "knownGaps": [
-    "Workbook sheet structure not yet modelled — no canonical transaction model exists.",
     "No source adapters; neither API retrieval nor file ingestion is implemented.",
     "Reconciliation and duplicate-detection strategy undecided.",
-    "No scheduling, no credential storage, no import reporting."
+    "No scheduling, no credential storage, no import reporting.",
+    "Byte-preservation after ID-column provisioning has automated part-level and formula confirmation (VER-01) but has not yet been manually confirmed by opening the result in Excel (VM-09 outstanding)."
   ]
 }
