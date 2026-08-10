@@ -5,22 +5,23 @@ is built from it at test time, so the variants can never drift from the fixture
 and the fixture keeps the charts, form controls and validation extensions that
 make the integrity test meaningful.
 
-The ZIP rewriting here is deliberately self-contained: ``rewrite_package``
-arrives with TASK-07, and this module switches onto it then. Until it does,
-every edit below asserts that it actually applied, so a fixture update that
-invalidates an assumption fails loudly rather than silently yielding a workbook
-that is not broken in the way its name claims.
+Every edit shares ``rewrite_package``/``locate_parts`` with production code
+(DEC-06): a bug in the byte-preservation primitive can therefore mask itself
+here too, which is why the integrity test in test_workbook_integrity.py is
+written against the committed fixture directly rather than a derived variant.
+Every edit below also asserts that it actually applied, so a fixture update
+that invalidates an assumption fails loudly rather than silently yielding a
+workbook that is not broken in the way its name claims.
 """
 
 from __future__ import annotations
 
 import re
-import zipfile
-from collections.abc import Callable, Collection, Mapping
+from collections.abc import Callable
 from pathlib import Path
 
-WORKBOOK_PART = "xl/workbook.xml"
-WORKBOOK_RELS_PART = "xl/_rels/workbook.xml.rels"
+from pfti.workbook.writer.package import locate_parts, rewrite_package
+
 CONTENT_TYPES_PART = "[Content_Types].xml"
 
 TRANSACTIONS_SHEET = "Transactions"
@@ -45,109 +46,6 @@ def build_variant(kind: str, src: Path, dst: Path) -> Path:
         raise ValueError(f"Unknown variant {kind!r}; expected one of {list(VARIANTS)}") from None
     builder(Path(src), Path(dst))
     return Path(dst)
-
-
-# --------------------------------------------------------------------------
-# Part resolution
-# --------------------------------------------------------------------------
-
-
-def locate_parts(src: Path, sheet: str, table: str) -> tuple[str, str]:
-    """Resolve which ZIP parts hold ``sheet`` and ``table``.
-
-    Walks workbook.xml -> workbook.xml.rels -> the sheet's own rels ->
-    tableParts, so no part number is hard-coded and a re-saved fixture that
-    renumbers its parts still works.
-    """
-    with zipfile.ZipFile(src) as archive:
-        workbook = archive.read(WORKBOOK_PART).decode("utf-8")
-        match = re.search(rf'<sheet[^>]*name="{re.escape(sheet)}"[^>]*/>', workbook)
-        if match is None:
-            raise LookupError(f"No sheet named {sheet!r} in {src}")
-        rel_id = re.search(r'r:id="([^"]+)"', match.group()).group(1)
-
-        sheet_part = "xl/" + _rel_target(archive.read(WORKBOOK_RELS_PART).decode("utf-8"), rel_id)
-
-        sheet_rels_part = _rels_part_for(sheet_part)
-        sheet_rels = archive.read(sheet_rels_part).decode("utf-8")
-        sheet_xml = archive.read(sheet_part).decode("utf-8")
-
-        for table_rel_id in re.findall(r'<tablePart r:id="([^"]+)"/>', sheet_xml):
-            target = _rel_target(sheet_rels, table_rel_id)
-            candidate = _normalise_part(sheet_part, target)
-            if f'name="{table}"' in archive.read(candidate).decode("utf-8"):
-                return sheet_part, candidate
-
-    raise LookupError(f"No table named {table!r} on sheet {sheet!r} in {src}")
-
-
-def _rel_target(rels_xml: str, rel_id: str) -> str:
-    match = re.search(rf'<Relationship[^>]*Id="{re.escape(rel_id)}"[^>]*/>', rels_xml)
-    if match is None:
-        raise LookupError(f"No relationship {rel_id!r}")
-    return re.search(r'Target="([^"]+)"', match.group()).group(1)
-
-
-def _rels_part_for(part: str) -> str:
-    directory, _, name = part.rpartition("/")
-    return f"{directory}/_rels/{name}.rels"
-
-
-def _normalise_part(from_part: str, target: str) -> str:
-    """Resolve a relationship target relative to the part that declared it."""
-    return _posix_normpath(Path(from_part).parent / target)
-
-
-def _posix_normpath(path: Path) -> str:
-    parts: list[str] = []
-    for segment in path.as_posix().split("/"):
-        if segment in ("", "."):
-            continue
-        if segment == "..":
-            parts.pop()
-        else:
-            parts.append(segment)
-    return "/".join(parts)
-
-
-# --------------------------------------------------------------------------
-# Package rewriting
-# --------------------------------------------------------------------------
-
-
-def _rewrite(
-    src: Path,
-    dst: Path,
-    rewrites: Mapping[str, Callable[[bytes], bytes]],
-    drop: Collection[str] = (),
-) -> None:
-    """Copy ``src`` to ``dst`` part by part, transforming or dropping named parts.
-
-    Every part not named is streamed through byte-for-byte with its original
-    compression method and order — the same guarantee production code will make
-    once ``rewrite_package`` exists.
-    """
-    seen: set[str] = set()
-    with zipfile.ZipFile(src) as archive_in, zipfile.ZipFile(dst, "w") as archive_out:
-        for item in archive_in.infolist():
-            if item.filename in drop:
-                seen.add(item.filename)
-                continue
-            data = archive_in.read(item.filename)
-            transform = rewrites.get(item.filename)
-            if transform is not None:
-                seen.add(item.filename)
-                data = transform(data)
-            info = zipfile.ZipInfo(item.filename, date_time=item.date_time)
-            info.compress_type = item.compress_type
-            info.external_attr = item.external_attr
-            info.internal_attr = item.internal_attr
-            info.create_system = item.create_system
-            archive_out.writestr(info, data)
-
-    missing = (set(rewrites) | set(drop)) - seen
-    if missing:
-        raise LookupError(f"Parts named for rewriting are absent from {src}: {sorted(missing)}")
 
 
 _ROW_RE = re.compile(r'<row r="(\d+)"[^>]*/>|<row r="(\d+)"[^>]*>.*?</row>', re.DOTALL)
@@ -203,13 +101,14 @@ def _build_empty_table(src: Path, dst: Path) -> None:
             xml,
         )
 
-    _rewrite(src, dst, {sheet_part: _text(strip_data_rows), table_part: _text(shrink_table)})
+    rewrite_package(src, dst, {sheet_part: _text(strip_data_rows), table_part: _text(shrink_table)})
 
 
 def _build_missing_table(src: Path, dst: Path) -> None:
     """tbl_Transactions removed entirely (REQ-08 AC-02)."""
     sheet_part, table_part = locate_parts(src, TRANSACTIONS_SHEET, TRANSACTIONS_TABLE)
-    sheet_rels_part = _rels_part_for(sheet_part)
+    directory, _, name = sheet_part.rpartition("/")
+    sheet_rels_part = f"{directory}/_rels/{name}.rels"
 
     def drop_table_parts(xml: str) -> str:
         return _sub_once(
@@ -237,7 +136,7 @@ def _build_missing_table(src: Path, dst: Path) -> None:
             what="table content-type override removal",
         )
 
-    _rewrite(
+    rewrite_package(
         src,
         dst,
         {
@@ -280,7 +179,7 @@ def _build_missing_account_column(src: Path, dst: Path) -> None:
             narrowed,
         )
 
-    _rewrite(src, dst, {table_part: _text(drop_account_column)})
+    rewrite_package(src, dst, {table_part: _text(drop_account_column)})
 
 
 def _build_non_date_cell(src: Path, dst: Path) -> None:
@@ -300,7 +199,7 @@ def _build_non_date_cell(src: Path, dst: Path) -> None:
             flags=re.DOTALL,
         )
 
-    _rewrite(src, dst, {sheet_part: _text(corrupt_date)})
+    rewrite_package(src, dst, {sheet_part: _text(corrupt_date)})
 
 
 def _without_type(attributes: str) -> str:

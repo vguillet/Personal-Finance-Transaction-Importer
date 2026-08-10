@@ -11,13 +11,15 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from .config import load_config
+from .config import Config, load_config
 from .errors import PftiError
 from .structure import check_structure
+from .workbook.writer.id_column import provision_id_column
 
 EXIT_OK = 0
 EXIT_STRUCTURE = 1
 EXIT_CONFIG = 2
+EXIT_WRITE_FAILED = 3
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -33,6 +35,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     subcommands = parser.add_subparsers(dest="command", required=True)
     subcommands.add_parser("check", help="verify the workbook has the expected structure")
+    subcommands.add_parser(
+        "init-id-column", help="add the Importer ID column to tbl_Transactions, if absent"
+    )
     return parser
 
 
@@ -48,6 +53,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "check":
         return _check(config.workbook_path)
+    if args.command == "init-id-column":
+        return _init_id_column(config)
 
     raise AssertionError(f"Unhandled command {args.command!r}")  # pragma: no cover
 
@@ -59,6 +66,25 @@ def _check(workbook_path: Path) -> int:
         return EXIT_OK
     print(report.describe(), file=sys.stderr)
     return EXIT_STRUCTURE
+
+
+def _init_id_column(config: Config) -> int:
+    report = check_structure(config.workbook_path)
+    if not report.ok:
+        print(report.describe(), file=sys.stderr)
+        return EXIT_STRUCTURE
+
+    try:
+        result = provision_id_column(config.workbook_path, config.backup_dir)
+    except PftiError as error:
+        print(error, file=sys.stderr)
+        return EXIT_WRITE_FAILED
+
+    if result.added:
+        print(f"Importer ID column added to {result.path}. Backup: {result.backup_path}")
+    else:
+        print(f"{result.path} already has the Importer ID column; nothing to do.")
+    return EXIT_OK
 
 
 if __name__ == "__main__":  # pragma: no cover
