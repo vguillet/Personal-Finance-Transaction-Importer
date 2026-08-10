@@ -1,0 +1,75 @@
+{
+  "mdse": "2.2",
+  "kind": "Execution",
+  "id": "TASK-02-E01",
+  "name": "Execution of TASK-02",
+  "status": "succeeded",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "task": "TASK-02",
+  "attempt": 1,
+  "participants": [
+    { "actor": "agent-claude-code", "roles": ["performer"], "session": "94cef006" },
+    { "actor": "person-victor", "roles": ["initiator"] }
+  ],
+  "startedAt": "2026-08-10",
+  "completedAt": "2026-08-10",
+  "summary": "Implemented check_structure against IFC-workbook-structure's tolerances — tbl_Transactions with its six user-entered and six calculated columns, plus tbl_Assets, tbl_Liabilities and the four Budget-sheet tables. A missing sheet, table or column is named; an unrecognised extra column is tolerated. Added the pfti CLI entry point with a check subcommand and configuration-aware exit codes.",
+  "commits": [
+    {
+      "hash": "48e7f8f",
+      "message": "feat(workbook-model): structure check and pfti check command (REQ-08)",
+      "type": "feat"
+    }
+  ],
+  "filesChanged": [
+    { "path": "src/pfti/structure.py", "action": "create" },
+    { "path": "src/pfti/cli.py", "action": "create" },
+    { "path": "tests/test_structure_check.py", "action": "create" }
+  ],
+  "testing": {
+    "approach": "test-after",
+    "testsAdded": [
+      "test_the_demo_fixture_passes",
+      "test_a_passing_report_describes_itself_as_ok",
+      "test_expected_tables_match_the_interface_contract",
+      "test_transaction_columns_are_the_six_user_entered_and_six_calculated",
+      "test_the_vocabulary_tables_declare_their_own_columns",
+      "test_a_workbook_without_the_transactions_table_fails_naming_it",
+      "test_checking_does_not_modify_the_workbook",
+      "test_checking_a_conforming_workbook_does_not_modify_it",
+      "test_a_workbook_missing_the_account_column_fails_naming_it",
+      "test_only_the_account_column_is_reported_missing",
+      "test_an_extra_unknown_column_does_not_fail_the_check",
+      "test_the_demo_fixture_reports_no_extra_columns",
+      "test_check_exits_zero_on_a_conforming_workbook",
+      "test_check_exits_non_zero_naming_what_is_missing",
+      "test_check_exits_non_zero_without_configuration",
+      "test_check_honours_an_explicit_config_path"
+    ],
+    "passed": 46,
+    "failed": 0,
+    "skipped": 0
+  },
+  "implementationDeviations": [
+    {
+      "rule": 3,
+      "type": "blocking",
+      "found": "Loading the demo workbook with openpyxl emits UserWarnings for the data-validation, conditional-formatting and unknown extensions the suite uses, which would otherwise clutter every pytest run.",
+      "action": "Suppressed UserWarning from the openpyxl module specifically inside the load, documented on _opened() as applying only because pfti never calls save() through openpyxl — the one write path rewrites the OOXML package directly, so nothing these warnings describe is ever dropped by pfti.",
+      "resolved": true
+    }
+  ],
+  "difficulties": [],
+  "doneCriteria": [
+    { "id": "DC-01", "met": true },
+    { "id": "DC-02", "met": true },
+    { "id": "DC-03", "met": true },
+    { "id": "DC-04", "met": true },
+    { "id": "DC-05", "met": true },
+    { "id": "DC-06", "met": true },
+    { "id": "DC-07", "met": true }
+  ],
+  "notes": "Structure gate consumes the four broken variants from TASK-01's builder directly, keeping the two tasks' test fixtures in step automatically."
+}

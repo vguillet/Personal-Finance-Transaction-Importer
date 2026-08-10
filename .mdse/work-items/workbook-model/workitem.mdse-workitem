@@ -75,7 +75,9 @@
     "TASK-07"
   ],
   "executions": [
-    "TASK-01-E01"
+    "TASK-01-E01",
+    "TASK-02-E01",
+    "TASK-03-E01"
   ],
   "methods": [
     "VM-01",

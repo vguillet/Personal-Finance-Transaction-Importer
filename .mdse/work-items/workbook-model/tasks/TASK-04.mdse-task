@@ -3,7 +3,7 @@
   "kind": "Task",
   "id": "TASK-04",
   "name": "Transaction reader",
-  "status": "blocked",
+  "status": "pending",
   "createdAt": "2026-08-10",
   "updatedAt": "2026-08-10",
   "workItem": "WI-workbook-model",

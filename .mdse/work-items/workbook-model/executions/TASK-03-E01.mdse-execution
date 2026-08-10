@@ -1,0 +1,73 @@
+{
+  "mdse": "2.2",
+  "kind": "Execution",
+  "id": "TASK-03-E01",
+  "name": "Execution of TASK-03",
+  "status": "succeeded",
+  "createdAt": "2026-08-10",
+  "updatedAt": "2026-08-10",
+  "workItem": "WI-workbook-model",
+  "task": "TASK-03",
+  "attempt": 1,
+  "participants": [
+    { "actor": "agent-claude-code", "roles": ["performer"], "session": "94cef006" },
+    { "actor": "person-victor", "roles": ["initiator"] }
+  ],
+  "startedAt": "2026-08-10",
+  "completedAt": "2026-08-10",
+  "summary": "Defined the canonical dataclasses in model.py and implemented deterministic identity derivation in identity.py per DEC-02: importer ID verbatim when present, otherwise 'd-' + blake2b-128 over normalised date/amount/details/account. Collisions are reported, never resolved, via a single identity-collision ReadIssue naming every colliding row. Both modules are pure — verified by parsing identity.py's own import statements.",
+  "commits": [
+    {
+      "hash": "6311ec8",
+      "message": "feat(workbook-model): canonical model and transaction identity derivation (REQ-03)",
+      "type": "feat"
+    }
+  ],
+  "filesChanged": [
+    { "path": "src/pfti/model.py", "action": "create" },
+    { "path": "src/pfti/identity.py", "action": "create" },
+    { "path": "tests/test_identity.py", "action": "create" }
+  ],
+  "testing": {
+    "approach": "TDD",
+    "testsAdded": [
+      "test_a_row_with_an_importer_id_uses_it_verbatim",
+      "test_a_row_with_a_blank_importer_id_derives_instead",
+      "test_derive_identity_is_deterministic",
+      "test_every_derived_identity_is_prefixed",
+      "test_different_amounts_derive_different_identities",
+      "test_surrounding_and_repeated_internal_whitespace_does_not_change_identity",
+      "test_differing_case_does_change_identity",
+      "test_two_identical_rows_are_both_returned_and_flagged_as_a_collision",
+      "test_rows_differing_in_any_hashed_field_do_not_collide",
+      "test_three_way_collision_is_a_single_issue_naming_all_rows",
+      "test_importer_id_rows_do_not_collide_with_unrelated_derived_rows",
+      "test_an_empty_account_still_derives_deterministically_and_is_flagged",
+      "test_a_blank_account_string_is_also_incomplete",
+      "test_a_present_account_is_not_flagged_incomplete",
+      "test_an_importer_id_row_with_no_account_is_not_flagged_incomplete",
+      "test_amount_is_decimal_throughout",
+      "test_module_imports_no_io_or_openpyxl"
+    ],
+    "passed": 63,
+    "failed": 0,
+    "skipped": 0
+  },
+  "implementationDeviations": [],
+  "difficulties": [
+    {
+      "issue": "An initial purity test grepped identity.py's raw source text for the substring 'openpyxl', which the module's own docstring mentions in prose ('imports neither openpyxl nor any filesystem API'), failing on innocent text.",
+      "resolution": "Rewrote the test to parse the module with ast and inspect only its actual Import/ImportFrom statements, which is what DC-06 is really asserting."
+    }
+  ],
+  "doneCriteria": [
+    { "id": "DC-01", "met": true },
+    { "id": "DC-02", "met": true },
+    { "id": "DC-03", "met": true },
+    { "id": "DC-04", "met": true },
+    { "id": "DC-05", "met": true },
+    { "id": "DC-06", "met": true },
+    { "id": "DC-07", "met": true }
+  ],
+  "notes": "RawTransactionRow, the input type to assign_identities, lives in identity.py rather than model.py — it is not part of the canonical model design records (it has no identity fields yet), only an intermediate the reader will construct once TASK-04 exists."
+}
