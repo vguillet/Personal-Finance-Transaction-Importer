@@ -18,7 +18,8 @@
     "TODO-01"
   ],
   "baselines": [
-    "BL-01"
+    "BL-01",
+    "BL-02"
   ],
   "actors": [
     "person-victor",
