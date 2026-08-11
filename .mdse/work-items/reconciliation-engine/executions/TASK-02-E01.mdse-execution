@@ -1,0 +1,62 @@
+{
+  "mdse": "2.2",
+  "kind": "Execution",
+  "id": "TASK-02-E01",
+  "name": "Execution of TASK-02",
+  "status": "succeeded",
+  "createdAt": "2026-08-11",
+  "updatedAt": "2026-08-11",
+  "workItem": "WI-reconciliation-engine",
+  "task": "TASK-02",
+  "attempt": 1,
+  "participants": [
+    { "actor": "agent-claude-code", "roles": ["performer"], "session": "94cef006" },
+    { "actor": "person-victor", "roles": ["initiator"] }
+  ],
+  "startedAt": "2026-08-11",
+  "completedAt": "2026-08-11",
+  "summary": "Implemented reconcile(), classifying each non-colliding incoming transaction as new, known-unchanged, or changed against the workbook, with a first-occurrence-wins identity index (DEC-04) and DEC-02's whitespace normalisation for Details comparison.",
+  "commits": [
+    { "hash": "7b32199", "message": "test(reconciliation-engine): add failing tests for classification (REQ-01..05)", "type": "test" },
+    { "hash": "55f8d89", "message": "feat(reconciliation-engine): reconcile() classification (REQ-01..05)", "type": "feat" }
+  ],
+  "filesChanged": [
+    { "path": "src/pfti/reconcile.py", "action": "modify" },
+    { "path": "tests/test_reconciliation.py", "action": "create" }
+  ],
+  "testing": {
+    "approach": "TDD",
+    "testsAdded": [
+      "test_an_unmatched_incoming_transaction_is_new",
+      "test_every_incoming_transaction_is_new_against_an_empty_workbook",
+      "test_an_identical_matching_transaction_is_known_unchanged",
+      "test_a_calculated_column_only_difference_is_irrelevant_to_reconciliation",
+      "test_whitespace_only_details_difference_is_known_unchanged",
+      "test_a_different_amount_on_a_shared_importer_id_is_changed",
+      "test_a_different_budget_position_on_a_shared_importer_id_is_changed",
+      "test_a_derived_identity_transaction_differing_in_amount_is_new_not_changed",
+      "test_a_derived_identity_transaction_identical_in_every_field_is_known_unchanged",
+      "test_a_derived_identity_match_differing_only_in_budget_position_is_new",
+      "test_a_within_batch_collision_matching_the_workbook_is_still_not_classified"
+    ],
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0
+  },
+  "difficulties": [
+    {
+      "issue": "REQ-04 says a derived-identity transaction is never classified as changed, but a derived identity only hashes date/amount/details/account — not budget_type/budget_position. So a match whose budget fields differ but hashed fields don't still matches by identity, and naively applying REQ-03 would flag it as changed, which REQ-04 explicitly forbids.",
+      "resolution": "Resolved directly from REQ-04's own text: any of the six fields differing on a derived-identity match is treated as new, not changed, with no exception for which field differs. Added test_a_derived_identity_match_differing_only_in_budget_position_is_new to cover exactly this case. No deviation or spec gap — REQ-04's wording already determines this outcome, it just took working through the four-field-hash-vs-six-tracked-fields interaction to see it."
+    }
+  ],
+  "doneCriteria": [
+    { "id": "DC-01", "met": true },
+    { "id": "DC-02", "met": true },
+    { "id": "DC-03", "met": true },
+    { "id": "DC-04", "met": true },
+    { "id": "DC-05", "met": true },
+    { "id": "DC-06", "met": true },
+    { "id": "DC-07", "met": true }
+  ],
+  "notes": "Full suite: 140 passed (up from 129), no regressions. reconcile() also accepts an optional collisions parameter, echoed verbatim into ReconciliationResult.collisions, so a caller can carry assign_batch_identities' collision list through in one object as the design's ReconciliationResult data model calls for — untested beyond the default empty case, since no requirement exercises it directly."
+}

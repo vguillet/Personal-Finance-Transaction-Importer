@@ -3,7 +3,7 @@
   "kind": "WorkItem",
   "id": "WI-reconciliation-engine",
   "name": "Reconciliation engine",
-  "status": "implementing",
+  "status": "implemented",
   "createdAt": "2026-08-11",
   "updatedAt": "2026-08-11",
   "slug": "reconciliation-engine",
@@ -28,7 +28,7 @@
   "decisions": ["DEC-01", "DEC-02", "DEC-03", "DEC-04"],
   "methods": ["VM-01", "VM-02"],
   "tasks": ["TASK-01", "TASK-02"],
-  "executions": ["TASK-01-E01"],
+  "executions": ["TASK-01-E01", "TASK-02-E01"],
   "testingApproach": "TDD",
   "testingRationale": "Pure classification logic with exact expected outputs for every case — no configuration or glue code in this work item to exempt from TDD."
 }
