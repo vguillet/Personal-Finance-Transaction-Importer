@@ -1,0 +1,22 @@
+{
+  "mdse": "2.2",
+  "kind": "Improvement",
+  "id": "IMP-01",
+  "name": "Require dataModels fields to have a producing internalInterface",
+  "status": "applied",
+  "createdAt": "2026-08-11",
+  "updatedAt": "2026-08-11",
+  "workItem": "WI-reconciliation-engine",
+  "verification": "VER-01",
+  "executions": ["TASK-02-E01"],
+  "type": "spec",
+  "step": "design",
+  "targetFile": "specs/design.md",
+  "finding": "The design's ReconciliationResult.collisions field was documented as populated by the 'Reconcile a batch' data flow, but the design's own reconcile(workbook, batch) -> ReconciliationResult internalInterfaces signature had no parameter for a caller to actually supply collisions through. The gap was closed ad hoc during implementation with an untested optional parameter, rather than the design specifying it up front.",
+  "evidence": [
+    "TASK-02-E01.notes — \"reconcile() also accepts an optional collisions parameter, echoed verbatim into ReconciliationResult.collisions, so a caller can carry assign_batch_identities' collision list through in one object as the design's ReconciliationResult data model calls for — untested beyond the default empty case, since no requirement exercises it directly.\""
+  ],
+  "proposal": "Add a rule to specs/design.md requiring every dataModels field a data flow claims to populate to have a matching parameter or return path in the internalInterfaces entry that actually produces it — the same self-consistency WI-workbook-model/IMP-01 already requires between decisions and internalInterfaces, applied here between dataModels and internalInterfaces.",
+  "diff": "@@ specs/design.md @@\n+- A `dataModels` field documented as populated by a given data flow SHALL have a matching parameter or return path in the `internalInterfaces` entry that actually produces it — a data model field with no producing interface ships untested and gets closed ad hoc during implementation instead of at design time",
+  "appliedAt": "2026-08-11"
+}

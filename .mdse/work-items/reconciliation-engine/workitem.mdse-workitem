@@ -59,5 +59,8 @@
   "testingRationale": "Pure classification logic with exact expected outputs for every case — no configuration or glue code in this work item to exempt from TDD.",
   "verifications": [
     "VER-01"
+  ],
+  "improvements": [
+    "IMP-01"
   ]
 }
