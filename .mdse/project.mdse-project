@@ -10,7 +10,8 @@
   "metaModelVersion": "2.2",
   "root": ".",
   "workItems": [
-    "WI-workbook-model"
+    "WI-workbook-model",
+    "WI-reconciliation-engine"
   ],
   "workspaces": [],
   "todos": [

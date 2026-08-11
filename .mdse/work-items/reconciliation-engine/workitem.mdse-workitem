@@ -1,0 +1,30 @@
+{
+  "mdse": "2.2",
+  "kind": "WorkItem",
+  "id": "WI-reconciliation-engine",
+  "name": "Reconciliation engine",
+  "status": "specified",
+  "createdAt": "2026-08-11",
+  "updatedAt": "2026-08-11",
+  "slug": "reconciliation-engine",
+  "purpose": "Give the importer the ability to tell, for any batch of incoming transactions, what is genuinely new, what it already has, and what changed since last seen — without ever writing to the workbook — so later milestones can act on that classification instead of guessing.",
+  "userStories": [
+    {
+      "id": "US-01",
+      "role": "workbook owner",
+      "capability": "have an overlapping import add only the transactions I don't already have",
+      "benefit": "re-running or re-exporting never creates duplicates"
+    },
+    {
+      "id": "US-02",
+      "role": "workbook owner",
+      "capability": "have a transaction that later settles, gets amended, or reverses update my existing row instead of appearing as a second one",
+      "benefit": "my workbook reflects reality rather than a snapshot from whenever I first imported it"
+    }
+  ],
+  "requirements": ["REQ-01", "REQ-02", "REQ-03", "REQ-04", "REQ-05"],
+  "constraints": ["CON-01", "CON-02", "CON-03", "CON-04", "CON-05"],
+  "methods": ["VM-01", "VM-02"],
+  "testingApproach": "TDD",
+  "testingRationale": "Pure classification logic with exact expected outputs for every case — no configuration or glue code in this work item to exempt from TDD."
+}

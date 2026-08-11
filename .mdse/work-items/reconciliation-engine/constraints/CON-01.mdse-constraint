@@ -1,0 +1,13 @@
+{
+  "mdse": "2.2",
+  "kind": "Constraint",
+  "id": "CON-01",
+  "name": "Classification against the workbook model, and within-batch collision detection",
+  "status": "active",
+  "createdAt": "2026-08-11",
+  "updatedAt": "2026-08-11",
+  "workItem": "WI-reconciliation-engine",
+  "type": "in-scope",
+  "statement": "Classifying each incoming transaction against the workbook model as new, known-unchanged, or changed, and detecting identity collisions within an incoming batch.",
+  "reason": "Directly delivers US-01 and US-02."
+}

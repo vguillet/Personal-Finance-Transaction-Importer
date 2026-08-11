@@ -1,0 +1,39 @@
+{
+  "mdse": "2.2",
+  "kind": "Requirement",
+  "id": "REQ-02",
+  "name": "Classify an unchanged transaction as known",
+  "status": "draft",
+  "createdAt": "2026-08-11",
+  "updatedAt": "2026-08-11",
+  "workItem": "WI-reconciliation-engine",
+  "keyword": "SHALL",
+  "statement": "The reconciler SHALL classify an incoming transaction as known-unchanged when its identity matches an existing workbook transaction and none of the six user-entered fields (Date, Amount, Details, Account, Budget Type, Budget Position) differ.",
+  "rationale": "This is the case that must never duplicate — the same record seen again in an overlapping export.",
+  "priority": "must",
+  "userStories": ["US-01"],
+  "acceptanceCriteria": [
+    {
+      "id": "AC-01",
+      "kind": "happy-path",
+      "given": "an incoming transaction whose identity matches a workbook transaction and all six user-entered fields are identical",
+      "when": "it is reconciled",
+      "then": "it SHALL be classified as known-unchanged"
+    },
+    {
+      "id": "AC-02",
+      "kind": "edge-case",
+      "given": "an incoming transaction identical to the matching workbook row in all six user-entered fields, differing only in a calculated column value",
+      "when": "it is reconciled",
+      "then": "it SHALL still be classified as known-unchanged"
+    },
+    {
+      "id": "AC-03",
+      "kind": "edge-case",
+      "given": "an incoming transaction sharing an importer ID with a workbook transaction, differing from it only by whitespace within the Details field",
+      "when": "it is reconciled",
+      "then": "it SHALL be classified as known-unchanged, using the same whitespace normalisation DEC-02 applies for identity derivation"
+    }
+  ],
+  "verifiedBy": ["VM-01"]
+}

@@ -1,0 +1,32 @@
+{
+  "mdse": "2.2",
+  "kind": "Requirement",
+  "id": "REQ-01",
+  "name": "Classify an unrecognised transaction as new",
+  "status": "draft",
+  "createdAt": "2026-08-11",
+  "updatedAt": "2026-08-11",
+  "workItem": "WI-reconciliation-engine",
+  "keyword": "SHALL",
+  "statement": "The reconciler SHALL classify an incoming transaction as new when its identity does not match any transaction already present in the workbook model.",
+  "rationale": "The most basic classification — an incoming record the workbook has never seen belongs in the workbook.",
+  "priority": "must",
+  "userStories": ["US-01"],
+  "acceptanceCriteria": [
+    {
+      "id": "AC-01",
+      "kind": "happy-path",
+      "given": "an incoming transaction whose identity does not match any workbook transaction",
+      "when": "it is reconciled",
+      "then": "it SHALL be classified as new"
+    },
+    {
+      "id": "AC-02",
+      "kind": "edge-case",
+      "given": "a workbook model with no existing transactions",
+      "when": "any incoming transaction is reconciled",
+      "then": "every incoming transaction SHALL be classified as new"
+    }
+  ],
+  "verifiedBy": ["VM-01"]
+}
