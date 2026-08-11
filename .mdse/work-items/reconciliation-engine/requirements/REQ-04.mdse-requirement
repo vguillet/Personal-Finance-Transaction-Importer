@@ -3,7 +3,7 @@
   "kind": "Requirement",
   "id": "REQ-04",
   "name": "Never track a derived-identity transaction as changed",
-  "status": "draft",
+  "status": "verified",
   "createdAt": "2026-08-11",
   "updatedAt": "2026-08-11",
   "workItem": "WI-reconciliation-engine",
@@ -11,7 +11,9 @@
   "statement": "The reconciler SHALL classify an incoming transaction with a derived (non-importer-ID) identity as new whenever it differs at all from any previous import, and SHALL NOT attempt to classify it as changed.",
   "rationale": "DEC-02 (MS-01) already establishes that editing any field of a derived-identity row changes its derived identity, so the reconciler will see it as a new record regardless. Stating this explicitly turns an implicit consequence into a tested boundary a later change cannot quietly violate — for example by adding fuzzy matching that pairs a modified row with its predecessor.",
   "priority": "must",
-  "userStories": ["US-02"],
+  "userStories": [
+    "US-02"
+  ],
   "acceptanceCriteria": [
     {
       "id": "AC-01",
@@ -28,5 +30,7 @@
       "then": "it SHALL be classified as known-unchanged, confirming the derived-identity path still recognises true duplicates even though it cannot track changes"
     }
   ],
-  "verifiedBy": ["VM-01"]
+  "verifiedBy": [
+    "VM-01"
+  ]
 }

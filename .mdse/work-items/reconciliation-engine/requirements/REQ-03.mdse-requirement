@@ -3,7 +3,7 @@
   "kind": "Requirement",
   "id": "REQ-03",
   "name": "Classify a modified transaction as changed",
-  "status": "draft",
+  "status": "verified",
   "createdAt": "2026-08-11",
   "updatedAt": "2026-08-11",
   "workItem": "WI-reconciliation-engine",
@@ -11,7 +11,9 @@
   "statement": "The reconciler SHALL classify an incoming transaction as changed when it shares an importer ID with an existing workbook transaction and at least one of the six user-entered fields (Date, Amount, Details, Account, Budget Type, Budget Position) differs.",
   "rationale": "Delivers NEED-09 — a transaction that settles, is amended, or reverses after first import updates the existing row rather than being missed or duplicated.",
   "priority": "must",
-  "userStories": ["US-02"],
+  "userStories": [
+    "US-02"
+  ],
   "acceptanceCriteria": [
     {
       "id": "AC-01",
@@ -28,5 +30,7 @@
       "then": "it SHALL be classified as changed, since any of the six fields differing is sufficient"
     }
   ],
-  "verifiedBy": ["VM-01"]
+  "verifiedBy": [
+    "VM-01"
+  ]
 }
