@@ -10,11 +10,14 @@ from __future__ import annotations
 
 import datetime
 import decimal
+import re
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .identity import derive_identity
-from .model import BudgetType, IncomingTransaction
+from .model import BudgetType, IncomingTransaction, Transaction, WorkbookModel
+
+_WHITESPACE_RUN = re.compile(r"\s+")
 
 
 @dataclass(frozen=True)
@@ -88,3 +91,93 @@ def assign_batch_identities(
             transactions.append(group[0])
 
     return transactions, collisions
+
+
+@dataclass(frozen=True)
+class ChangedTransaction:
+    """An incoming transaction paired with the existing workbook row it updates (REQ-03)."""
+
+    incoming: IncomingTransaction
+    existing: Transaction
+    changed_fields: list[str]
+
+
+@dataclass(frozen=True)
+class ReconciliationResult:
+    """The classification of one incoming batch against the workbook."""
+
+    new: list[IncomingTransaction] = field(default_factory=list)
+    known: list[IncomingTransaction] = field(default_factory=list)
+    changed: list[ChangedTransaction] = field(default_factory=list)
+    collisions: list[BatchCollision] = field(default_factory=list)
+
+
+def _normalise_details(text: str) -> str:
+    """Same normalisation DEC-02 (workbook-model) applies for identity derivation.
+
+    Duplicated rather than shared with identity.py's derive_identity, since the
+    two operate on different inputs (a single field vs. a joined digest
+    payload) — see DEC-02 (reconciliation-engine)'s consequences.
+    """
+    return _WHITESPACE_RUN.sub(" ", text.strip())
+
+
+def _changed_fields(incoming: IncomingTransaction, existing: Transaction) -> list[str]:
+    """The names of the six user-entered fields that differ (DEC-02's normalisation for details)."""
+    differing = []
+    if incoming.date != existing.date:
+        differing.append("date")
+    if incoming.amount != existing.amount:
+        differing.append("amount")
+    if _normalise_details(incoming.details) != _normalise_details(existing.details):
+        differing.append("details")
+    if incoming.account != existing.account:
+        differing.append("account")
+    if incoming.budget_type != existing.budget_type:
+        differing.append("budget_type")
+    if incoming.budget_position != existing.budget_position:
+        differing.append("budget_position")
+    return differing
+
+
+def reconcile(
+    workbook: WorkbookModel,
+    batch: list[IncomingTransaction],
+    collisions: list[BatchCollision] | None = None,
+) -> ReconciliationResult:
+    """Classify each non-colliding incoming transaction against the workbook.
+
+    Builds the identity index first-occurrence-wins over any pre-existing
+    workbook-side collision (DEC-04). A transaction whose identity matches
+    nothing is new (REQ-01). A match with none of the six user-entered fields
+    differing is known-unchanged (REQ-02). A match sharing an importer ID
+    (identity_source == 'importer-id') that differs in any of those fields is
+    changed (REQ-03). A match with a derived identity that differs is treated
+    as new instead — derived identities are never tracked as changed (REQ-04).
+    """
+    index: dict[str, Transaction] = {}
+    for transaction in workbook.transactions:
+        if transaction.identity not in index:
+            index[transaction.identity] = transaction
+
+    new: list[IncomingTransaction] = []
+    known: list[IncomingTransaction] = []
+    changed: list[ChangedTransaction] = []
+
+    for incoming in batch:
+        existing = index.get(incoming.identity)
+        if existing is None:
+            new.append(incoming)
+            continue
+
+        differing = _changed_fields(incoming, existing)
+        if not differing:
+            known.append(incoming)
+        elif incoming.identity_source == "importer-id":
+            changed.append(
+                ChangedTransaction(incoming=incoming, existing=existing, changed_fields=differing)
+            )
+        else:
+            new.append(incoming)
+
+    return ReconciliationResult(new=new, known=known, changed=changed, collisions=collisions or [])
