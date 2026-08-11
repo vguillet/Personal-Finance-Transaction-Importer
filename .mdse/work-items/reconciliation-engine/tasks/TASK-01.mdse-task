@@ -3,7 +3,7 @@
   "kind": "Task",
   "id": "TASK-01",
   "name": "IncomingTransaction and within-batch identity collision detection",
-  "status": "pending",
+  "status": "done",
   "createdAt": "2026-08-11",
   "updatedAt": "2026-08-11",
   "workItem": "WI-reconciliation-engine",
