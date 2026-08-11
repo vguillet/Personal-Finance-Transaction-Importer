@@ -3,7 +3,7 @@
   "kind": "WorkItem",
   "id": "WI-reconciliation-engine",
   "name": "Reconciliation engine",
-  "status": "verified",
+  "status": "reconciled",
   "createdAt": "2026-08-11",
   "updatedAt": "2026-08-11",
   "slug": "reconciliation-engine",

@@ -28,7 +28,7 @@
     {
       "measure": "Records added when importing an export that overlaps existing data by 80%",
       "target": "exactly the 20% new records, 0 duplicates",
-      "current": "unmeasured"
+      "current": "Classification logic (new/known-unchanged/changed) implemented and verified against hand-built synthetic overlapping batches (VER-01, WI-reconciliation-engine). Measurement against a real overlapping export awaits MS-03's source ingestion."
     },
     {
       "measure": "Time to configure a new financial source",

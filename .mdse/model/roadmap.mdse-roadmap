@@ -11,7 +11,7 @@
     {
       "id": "MS-01",
       "name": "Workbook model",
-      "goal": "Read the existing workbook into a canonical transaction model \u2014 transactions plus the account and budget-position vocabularies \u2014 and provision the importer-owned ID column that gives every transaction a stable identity.",
+      "goal": "Read the existing workbook into a canonical transaction model — transactions plus the account and budget-position vocabularies — and provision the importer-owned ID column that gives every transaction a stable identity.",
       "state": "delivered",
       "order": 1,
       "workItems": [
@@ -23,9 +23,12 @@
       "id": "MS-02",
       "name": "Reconciliation engine",
       "goal": "Matching, duplicate detection and change detection proven against real overlapping exports. Pure logic, no writes. Addresses NEED-02 and NEED-09.",
-      "state": "planned",
+      "state": "delivered",
       "order": 2,
-      "workItems": []
+      "workItems": [
+        "WI-reconciliation-engine"
+      ],
+      "deliveredDate": "2026-08-11"
     },
     {
       "id": "MS-03",
@@ -47,7 +50,7 @@
     {
       "id": "MS-04",
       "name": "Guided source setup",
-      "goal": "Register a source \u2014 retrieval method, data type, workbook mapping \u2014 without touching existing integrations, so the second and third source are cheap to add. Addresses NEED-03.",
+      "goal": "Register a source — retrieval method, data type, workbook mapping — without touching existing integrations, so the second and third source are cheap to add. Addresses NEED-03.",
       "state": "planned",
       "order": 5,
       "workItems": []
@@ -63,7 +66,7 @@
     {
       "id": "MS-06",
       "name": "Beyond transactions",
-      "goal": "Balances, positions and valuations imported into their own sheets. Multi-currency is deliberately excluded \u2014 the workbook's Amount column carries no currency.",
+      "goal": "Balances, positions and valuations imported into their own sheets. Multi-currency is deliberately excluded — the workbook's Amount column carries no currency.",
       "state": "planned",
       "order": 7,
       "workItems": []
@@ -78,11 +81,6 @@
     }
   ],
   "backlog": [
-    {
-      "name": "Local web UI for source setup and import review",
-      "rationale": "The guided setup and import report are both easier to read in a browser than a terminal; stays local-only.",
-      "priority": "medium"
-    },
     {
       "name": "Import history browser",
       "rationale": "Inspect past ImportReports to answer 'when did this transaction first appear?'",

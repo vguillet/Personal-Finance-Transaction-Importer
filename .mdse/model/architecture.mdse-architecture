@@ -6,26 +6,136 @@
   "status": "current",
   "createdAt": "2026-08-10",
   "updatedAt": "2026-08-11",
-  "description": "Reconciled against WI-workbook-model (MS-01). Remaining components below are still the starting hypothesis for later milestones and will be corrected as those work items land.",
+  "description": "Reconciled against WI-workbook-model (MS-01) and WI-reconciliation-engine (MS-02). Remaining components below are still the starting hypothesis for later milestones and will be corrected as those work items land.",
   "style": "Local-first layered pipeline: source adapters -> normalised ledger -> reconciliation -> workbook writer, driven by a CLI.",
   "components": [
-    { "name": "CLI", "responsibility": "Command-line entry point exposing check, read and init-id-column. Source setup, import, dry-run, status and report inspection remain future milestones.", "state": "existing", "path": "src/pfti/cli.py", "dependsOn": ["Config", "StructureCheck", "WorkbookReader", "IdColumnProvisioner"] },
-    { "name": "Config", "responsibility": "Resolves the workbook path and backup directory from a local TOML file, refusing to guess when none is configured.", "state": "existing", "path": "src/pfti/config.py" },
-    { "name": "StructureCheck", "responsibility": "Verifies the expected sheets, tables and columns exist before any read or write, and names what is missing when they do not.", "state": "existing", "path": "src/pfti/structure.py", "dependsOn": ["Config"] },
-    { "name": "CanonicalModel", "responsibility": "The pure data types the rest of the system speaks in: Transaction, Account, BudgetPosition, the two vocabularies, ReadIssue and WorkbookModel.", "state": "existing", "path": "src/pfti/model.py" },
-    { "name": "TransactionIdentity", "responsibility": "Derives a deterministic identity per transaction and reports collisions rather than resolving them. Pure, performs no I/O.", "state": "existing", "path": "src/pfti/identity.py", "dependsOn": ["CanonicalModel"] },
-    { "name": "WorkbookReader", "responsibility": "Reads tbl_Transactions and both controlled vocabularies through openpyxl in read-only mode. Never calls save().", "state": "existing", "path": "src/pfti/reader.py", "dependsOn": ["CanonicalModel", "TransactionIdentity", "StructureCheck"] },
-    { "name": "WorkbookBackup", "responsibility": "Creates a timestamped copy of the workbook before any modification, and aborts the operation when the copy cannot be made.", "state": "existing", "path": "src/pfti/backup.py", "dependsOn": ["Config"] },
-    { "name": "OoxmlPackageEditor", "responsibility": "The byte-preservation primitive: rewrites an .xlsx ZIP part by part, transforming only explicitly targeted parts and streaming every other part through unchanged. Also resolves sheet and table parts dynamically.", "state": "existing", "path": "src/pfti/workbook/writer/package.py" },
-    { "name": "IdColumnProvisioner", "responsibility": "Widens tbl_Transactions by one Importer ID column via OoxmlPackageEditor, backing up first and replacing the file atomically. The only write path built so far.", "state": "existing", "path": "src/pfti/workbook/writer/id_column.py", "dependsOn": ["OoxmlPackageEditor", "WorkbookBackup", "StructureCheck"] },
-    { "name": "SourceRegistry", "responsibility": "Stores each configured financial source — its retrieval method, the kind of data it provides, and where that data maps into the workbook.", "state": "new" },
-    { "name": "SourceAdapter", "responsibility": "Plugin contract every source implements: fetch (API-backed) or ingest (user-supplied file) and yield raw records.", "state": "new", "dependsOn": ["CredentialStore"] },
-    { "name": "Normaliser", "responsibility": "Converts raw source records into the canonical transaction/position model, carrying currency and source identity.", "state": "new" },
-    { "name": "Reconciler", "responsibility": "Matching, duplicate detection, cross-source record identity and change detection. Decides what is new, what is known, and what changed.", "state": "new" },
-    { "name": "WorkbookWriter", "responsibility": "Backup, dry-run and non-destructive writes that preserve formulas, formatting, derived sheets and manual edits, for the general transaction-write path. Must build on OoxmlPackageEditor, the same primitive IdColumnProvisioner already uses (DEC-01) — not a separate write mechanism.", "state": "new" },
-    { "name": "ImportReport", "responsibility": "Per-run record of what was found, already known, newly added, updated, and what needs attention.", "state": "new" },
-    { "name": "Scheduler", "responsibility": "Runs automated sources unattended at the configured frequency.", "state": "new" },
-    { "name": "CredentialStore", "responsibility": "Holds API secrets in the OS keyring, never in configuration files.", "state": "new" }
+    {
+      "name": "CLI",
+      "responsibility": "Command-line entry point exposing check, read and init-id-column. Source setup, import, dry-run, status and report inspection remain future milestones.",
+      "state": "existing",
+      "path": "src/pfti/cli.py",
+      "dependsOn": [
+        "Config",
+        "StructureCheck",
+        "WorkbookReader",
+        "IdColumnProvisioner"
+      ]
+    },
+    {
+      "name": "Config",
+      "responsibility": "Resolves the workbook path and backup directory from a local TOML file, refusing to guess when none is configured.",
+      "state": "existing",
+      "path": "src/pfti/config.py"
+    },
+    {
+      "name": "StructureCheck",
+      "responsibility": "Verifies the expected sheets, tables and columns exist before any read or write, and names what is missing when they do not.",
+      "state": "existing",
+      "path": "src/pfti/structure.py",
+      "dependsOn": [
+        "Config"
+      ]
+    },
+    {
+      "name": "CanonicalModel",
+      "responsibility": "The pure data types the rest of the system speaks in: Transaction, IncomingTransaction, Account, BudgetPosition, the two vocabularies, ReadIssue and WorkbookModel.",
+      "state": "existing",
+      "path": "src/pfti/model.py"
+    },
+    {
+      "name": "TransactionIdentity",
+      "responsibility": "Derives a deterministic identity per transaction and reports collisions rather than resolving them. Pure, performs no I/O.",
+      "state": "existing",
+      "path": "src/pfti/identity.py",
+      "dependsOn": [
+        "CanonicalModel"
+      ]
+    },
+    {
+      "name": "WorkbookReader",
+      "responsibility": "Reads tbl_Transactions and both controlled vocabularies through openpyxl in read-only mode. Never calls save().",
+      "state": "existing",
+      "path": "src/pfti/reader.py",
+      "dependsOn": [
+        "CanonicalModel",
+        "TransactionIdentity",
+        "StructureCheck"
+      ]
+    },
+    {
+      "name": "WorkbookBackup",
+      "responsibility": "Creates a timestamped copy of the workbook before any modification, and aborts the operation when the copy cannot be made.",
+      "state": "existing",
+      "path": "src/pfti/backup.py",
+      "dependsOn": [
+        "Config"
+      ]
+    },
+    {
+      "name": "OoxmlPackageEditor",
+      "responsibility": "The byte-preservation primitive: rewrites an .xlsx ZIP part by part, transforming only explicitly targeted parts and streaming every other part through unchanged. Also resolves sheet and table parts dynamically.",
+      "state": "existing",
+      "path": "src/pfti/workbook/writer/package.py"
+    },
+    {
+      "name": "IdColumnProvisioner",
+      "responsibility": "Widens tbl_Transactions by one Importer ID column via OoxmlPackageEditor, backing up first and replacing the file atomically. The only write path built so far.",
+      "state": "existing",
+      "path": "src/pfti/workbook/writer/id_column.py",
+      "dependsOn": [
+        "OoxmlPackageEditor",
+        "WorkbookBackup",
+        "StructureCheck"
+      ]
+    },
+    {
+      "name": "SourceRegistry",
+      "responsibility": "Stores each configured financial source — its retrieval method, the kind of data it provides, and where that data maps into the workbook.",
+      "state": "new"
+    },
+    {
+      "name": "SourceAdapter",
+      "responsibility": "Plugin contract every source implements: fetch (API-backed) or ingest (user-supplied file) and yield raw records.",
+      "state": "new",
+      "dependsOn": [
+        "CredentialStore"
+      ]
+    },
+    {
+      "name": "Normaliser",
+      "responsibility": "Converts raw source records into the canonical transaction/position model, carrying currency and source identity.",
+      "state": "new"
+    },
+    {
+      "name": "Reconciler",
+      "responsibility": "Classifies each incoming transaction against the workbook as new, known-unchanged or changed, and reports within-batch identity collisions without resolving them. Pure — no I/O. Cross-source record identity (matching genuinely different identities for the same real-world record) remains MS-07, out of scope here.",
+      "state": "existing",
+      "path": "src/pfti/reconcile.py",
+      "dependsOn": [
+        "CanonicalModel",
+        "TransactionIdentity"
+      ]
+    },
+    {
+      "name": "WorkbookWriter",
+      "responsibility": "Backup, dry-run and non-destructive writes that preserve formulas, formatting, derived sheets and manual edits, for the general transaction-write path. Must build on OoxmlPackageEditor, the same primitive IdColumnProvisioner already uses (DEC-01) — not a separate write mechanism.",
+      "state": "new"
+    },
+    {
+      "name": "ImportReport",
+      "responsibility": "Per-run record of what was found, already known, newly added, updated, and what needs attention.",
+      "state": "new"
+    },
+    {
+      "name": "Scheduler",
+      "responsibility": "Runs automated sources unattended at the configured frequency.",
+      "state": "new"
+    },
+    {
+      "name": "CredentialStore",
+      "responsibility": "Holds API secrets in the OS keyring, never in configuration files.",
+      "state": "new"
+    }
   ],
   "dataFlows": [
     {
@@ -64,6 +174,15 @@
       ]
     },
     {
+      "name": "Reconcile a batch",
+      "steps": [
+        "assign_batch_identities(raw incoming rows) assigns each an identity, grouping within-batch collisions",
+        "Non-colliding incoming transactions pass to reconcile(workbook_model, batch)",
+        "reconcile() classifies each as new, known-unchanged, or changed against the workbook's identity index (first-occurrence-wins)",
+        "ReconciliationResult returned; collisions carried alongside, never classified"
+      ]
+    },
+    {
       "name": "Import a source",
       "steps": [
         "CLI import <source>",
@@ -87,18 +206,54 @@
     }
   ],
   "stack": [
-    { "layer": "language", "technology": "Python", "rationale": "Strong Excel and financial-format tooling; runs locally without a server." },
-    { "layer": "workbook-read", "technology": "openpyxl", "rationale": "Reads .xlsx into Python objects for inspection; never used to write. save() reconstructs the package from openpyxl's own object model and cannot represent everything the workbook contains (DEC-01)." },
-    { "layer": "workbook-write", "technology": "Custom OOXML ZIP-part rewriter (stdlib zipfile + regex, no openpyxl)", "rationale": "Measured against the demo workbook, an openpyxl load/save round-trip drops parts openpyxl's object model cannot represent — chart styles, form controls, validation extensions. NEED-08 requires the workbook to survive intact, so writing rewrites only the targeted ZIP parts and streams every other part through byte-for-byte unchanged (DEC-01)." },
-    { "layer": "configuration", "technology": "Local config files (TOML/YAML) under the user's machine", "rationale": "No hosted state; the user can inspect and version their own source definitions." },
-    { "layer": "secrets", "technology": "OS keyring", "rationale": "API credentials never live in config files or the repository." },
-    { "layer": "testing", "technology": "pytest", "rationale": "Reconciliation is the riskiest logic and must be covered by tests against realistic overlapping exports." }
+    {
+      "layer": "language",
+      "technology": "Python",
+      "rationale": "Strong Excel and financial-format tooling; runs locally without a server."
+    },
+    {
+      "layer": "workbook-read",
+      "technology": "openpyxl",
+      "rationale": "Reads .xlsx into Python objects for inspection; never used to write. save() reconstructs the package from openpyxl's own object model and cannot represent everything the workbook contains (DEC-01)."
+    },
+    {
+      "layer": "workbook-write",
+      "technology": "Custom OOXML ZIP-part rewriter (stdlib zipfile + regex, no openpyxl)",
+      "rationale": "Measured against the demo workbook, an openpyxl load/save round-trip drops parts openpyxl's object model cannot represent — chart styles, form controls, validation extensions. NEED-08 requires the workbook to survive intact, so writing rewrites only the targeted ZIP parts and streams every other part through byte-for-byte unchanged (DEC-01)."
+    },
+    {
+      "layer": "configuration",
+      "technology": "Local config files (TOML/YAML) under the user's machine",
+      "rationale": "No hosted state; the user can inspect and version their own source definitions."
+    },
+    {
+      "layer": "secrets",
+      "technology": "OS keyring",
+      "rationale": "API credentials never live in config files or the repository."
+    },
+    {
+      "layer": "testing",
+      "technology": "pytest",
+      "rationale": "Reconciliation is the riskiest logic and must be covered by tests against realistic overlapping exports."
+    }
   ],
   "crossCuttingConcerns": [
-    { "concern": "privacy", "approach": "No outbound network destination other than the financial institution itself. Data, documents and credentials stay on the local machine." },
-    { "concern": "safety", "approach": "Every write is preceded by a workbook backup, and a dry-run reports the exact intended writes without performing them. Backup-before-write is realised today for the one existing write path (IdColumnProvisioner); dry-run is not yet built and applies once the general import write path (MS-03) exists." },
-    { "concern": "observability", "approach": "Every run produces an ImportReport recording found / known / added / updated / needs-attention." },
-    { "concern": "extensibility", "approach": "Each financial source is a plugin behind the SourceAdapter contract, so adding one cannot affect existing integrations." }
+    {
+      "concern": "privacy",
+      "approach": "No outbound network destination other than the financial institution itself. Data, documents and credentials stay on the local machine."
+    },
+    {
+      "concern": "safety",
+      "approach": "Every write is preceded by a workbook backup, and a dry-run reports the exact intended writes without performing them. Backup-before-write is realised today for the one existing write path (IdColumnProvisioner); dry-run is not yet built and applies once the general import write path (MS-03) exists."
+    },
+    {
+      "concern": "observability",
+      "approach": "Every run produces an ImportReport recording found / known / added / updated / needs-attention."
+    },
+    {
+      "concern": "extensibility",
+      "approach": "Each financial source is a plugin behind the SourceAdapter contract, so adding one cannot affect existing integrations."
+    }
   ],
   "dependencyRules": [
     "CLI -> orchestration -> (SourceAdapter, Reconciler, WorkbookReader/Writer), never reversed",
@@ -107,5 +262,8 @@
     "Only IdColumnProvisioner (via OoxmlPackageEditor) writes to the workbook file today; the eventual transaction-writing WorkbookWriter (MS-03) must build on the same OoxmlPackageEditor primitive (DEC-01), not a separate write mechanism",
     "CredentialStore is reachable from SourceAdapter only, never from configuration or reporting"
   ],
-  "workItems": ["WI-workbook-model"]
+  "workItems": [
+    "WI-workbook-model",
+    "WI-reconciliation-engine"
+  ]
 }

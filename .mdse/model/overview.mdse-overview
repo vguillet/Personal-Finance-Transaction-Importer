@@ -31,15 +31,21 @@
       "description": "Derives a stable identity per transaction — the importer ID verbatim, or a deterministic hash of its fields — and reports collisions rather than silently resolving them.",
       "state": "implemented",
       "entryPoints": ["src/pfti/identity.py"]
+    },
+    {
+      "name": "Classify an incoming batch against the workbook",
+      "description": "Classifies each incoming transaction as new, known-unchanged, or changed against what the workbook already contains, and reports within-batch identity collisions without resolving them. Pure — no I/O.",
+      "state": "implemented",
+      "entryPoints": ["src/pfti/reconcile.py"]
     }
   ],
   "entryPoints": [
     { "path": "src/pfti/cli.py", "description": "Command-line entry point: pfti check | read | init-id-column." }
   ],
-  "currentState": "MS-01 (Workbook model) delivered: the importer can check workbook structure, read transactions and both controlled vocabularies, derive deterministic transaction identity, and provision the importer-owned ID column via a byte-preserving OOXML rewrite. No source adapters, reconciliation or scheduling yet.",
+  "currentState": "MS-01 (Workbook model) and MS-02 (Reconciliation engine) delivered: the importer can check workbook structure, read transactions and both controlled vocabularies, derive deterministic transaction identity, provision the importer-owned ID column via a byte-preserving OOXML rewrite, and classify an incoming batch of transactions as new, known-unchanged, or changed. No source adapters or scheduling yet, and reconciliation has only been proven against hand-built synthetic batches — no real source exists yet to export from.",
   "knownGaps": [
     "No source adapters; neither API retrieval nor file ingestion is implemented.",
-    "Reconciliation and duplicate-detection strategy undecided.",
+    "Reconciliation is proven against synthetic overlapping batches (VER-01), not yet against a real overlapping export — that needs MS-03's source ingestion.",
     "No scheduling, no credential storage, no import reporting.",
     "Byte-preservation after ID-column provisioning has automated part-level and formula confirmation (VER-01) but has not yet been manually confirmed by opening the result in Excel (VM-09 outstanding)."
   ]
