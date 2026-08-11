@@ -13,7 +13,9 @@
     "WI-workbook-model"
   ],
   "workspaces": [],
-  "todos": [],
+  "todos": [
+    "TODO-01"
+  ],
   "baselines": [
     "BL-01"
   ],
