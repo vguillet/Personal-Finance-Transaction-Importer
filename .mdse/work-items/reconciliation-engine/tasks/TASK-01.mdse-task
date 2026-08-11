@@ -1,0 +1,40 @@
+{
+  "mdse": "2.2",
+  "kind": "Task",
+  "id": "TASK-01",
+  "name": "IncomingTransaction and within-batch identity collision detection",
+  "status": "pending",
+  "createdAt": "2026-08-11",
+  "updatedAt": "2026-08-11",
+  "workItem": "WI-reconciliation-engine",
+  "order": 1,
+  "type": "software",
+  "objective": "Add IncomingTransaction to the canonical model and implement assign_batch_identities, which assigns an identity to every incoming row and groups within-batch collisions before anything is classified.",
+  "capabilities": ["write-code", "run-tests"],
+  "eligibleActors": ["agent-claude-code", "person-victor"],
+  "requirements": ["REQ-05"],
+  "design": "DESIGN",
+  "decisions": ["DEC-01", "DEC-03"],
+  "constraints": ["CON-01", "CON-04", "CON-05"],
+  "dependsOn": [],
+  "designReferences": [
+    { "section": "components", "item": "CanonicalModel" },
+    { "section": "components", "item": "Reconciler" },
+    { "section": "dataModels", "item": "IncomingTransaction" },
+    { "section": "dataModels", "item": "BatchCollision" },
+    { "section": "internalInterfaces", "item": "assign_batch_identities" }
+  ],
+  "files": [
+    { "path": "src/pfti/model.py", "action": "modify", "reason": "add IncomingTransaction" },
+    { "path": "src/pfti/reconcile.py", "action": "create", "reason": "assign_batch_identities, BatchCollision" },
+    { "path": "tests/test_reconciliation_collisions.py", "action": "create" }
+  ],
+  "acceptanceCriteria": ["REQ-05#AC-01"],
+  "doneCriteria": [
+    { "id": "DC-01", "statement": "An incoming row with a non-empty importer ID takes that ID as identity verbatim" },
+    { "id": "DC-02", "statement": "An incoming row with no importer ID derives its identity via MS-01's derive_identity, over the same four normalised fields" },
+    { "id": "DC-03", "statement": "Two incoming rows in the same batch deriving the same identity are grouped into one BatchCollision and both excluded from the returned transaction list" },
+    { "id": "DC-04", "statement": "A batch with no collisions returns an empty collisions list and every row carries an identity" },
+    { "id": "DC-05", "statement": "tests/test_reconciliation_collisions.py passes" }
+  ]
+}

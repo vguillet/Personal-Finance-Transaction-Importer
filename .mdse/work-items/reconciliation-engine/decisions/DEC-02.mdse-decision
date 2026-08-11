@@ -1,0 +1,22 @@
+{
+  "mdse": "2.2",
+  "kind": "Decision",
+  "id": "DEC-02",
+  "name": "Field-change comparison reuses DEC-02's whitespace normalisation",
+  "status": "accepted",
+  "createdAt": "2026-08-11",
+  "updatedAt": "2026-08-11",
+  "workItem": "WI-reconciliation-engine",
+  "requirements": ["REQ-02", "REQ-03"],
+  "context": "REQ-02 AC-03 requires a whitespace-only difference in Details to still count as known-unchanged, not changed. WI-workbook-model's DEC-02 already defines exactly this normalisation for identity derivation: whitespace stripped and internal runs collapsed to single spaces.",
+  "chosen": "Field-by-field comparison for change detection applies the same whitespace normalisation to Details that DEC-02 (workbook-model) applies for identity derivation. Amount compares as Decimal equality, Date as date equality, Account/Budget Type/Budget Position as case-sensitive exact string equality.",
+  "rationale": "Reuses an already-accepted normalisation rule instead of inventing a second one that could quietly diverge from it. Case is preserved for the categorical fields deliberately, matching DEC-02's own 'case is preserved' rule — a case change is a real edit worth flagging as changed.",
+  "rejected": [
+    { "alternative": "Raw string equality for all fields", "reason": "Would flag a Details field that differs only by incidental whitespace (e.g. a copy-paste artifact) as changed, contradicting REQ-02 AC-03." },
+    { "alternative": "Fuzzy/similarity matching across all fields", "reason": "No requirement calls for it, and it risks masking genuine changes (e.g. a corrected but similar-looking Budget Position) as unchanged." }
+  ],
+  "consequences": [
+    "The normalisation logic is duplicated between identity derivation (identity.py) and field comparison (reconcile.py) rather than sharing one helper, since the two operate on different inputs (a joined digest input vs. a single field). A future refactor could extract a shared 'normalise details text' helper if this drifts."
+  ],
+  "decidedBy": "agent"
+}

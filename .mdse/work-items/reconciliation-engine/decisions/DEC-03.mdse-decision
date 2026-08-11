@@ -1,0 +1,23 @@
+{
+  "mdse": "2.2",
+  "kind": "Decision",
+  "id": "DEC-03",
+  "name": "Collision detection runs before classification, and excludes",
+  "status": "accepted",
+  "createdAt": "2026-08-11",
+  "updatedAt": "2026-08-11",
+  "workItem": "WI-reconciliation-engine",
+  "requirements": ["REQ-05"],
+  "context": "REQ-05 requires that a within-batch identity collision is reported and that neither colliding record is classified as new, known-unchanged or changed — including (AC-02) when the colliding identity also happens to match an existing workbook transaction.",
+  "chosen": "assign_batch_identities runs first and entirely on its own: it assigns an identity to every incoming record, groups any that collide within the batch into BatchCollision entries, and returns only the non-colliding records for the transactions list. reconcile() then classifies only what it receives — a colliding record is never passed to it, so it structurally cannot be matched against the workbook by accident.",
+  "rationale": "Makes REQ-05 AC-02 true by construction rather than by a runtime check reconcile() has to remember to perform. A colliding record simply never reaches the code path that would look it up against the workbook.",
+  "rejected": [
+    { "alternative": "Classify first, then detect and retroactively un-classify collisions", "reason": "Requires reconcile() to know how to undo a classification, and creates a window where a colliding record briefly holds a classification that later gets revoked — more state, more ways to get it wrong." },
+    { "alternative": "Merge collision detection into reconcile() as one combined pass", "reason": "Couples two independently testable concerns (VM-01's classification tests, VM-02's collision tests) into one function, and the pass-then-filter design already satisfies both requirement sets cleanly." }
+  ],
+  "consequences": [
+    "assign_batch_identities and reconcile() are two separate calls in sequence, not one — a caller must run collision detection first and pass its filtered output into reconcile(), or the collision guarantee doesn't hold.",
+    "TASK-01 delivers assign_batch_identities and BatchCollision; TASK-02 delivers reconcile() and depends on TASK-01's output shape."
+  ],
+  "decidedBy": "agent"
+}

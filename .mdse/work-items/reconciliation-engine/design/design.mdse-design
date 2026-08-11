@@ -1,0 +1,106 @@
+{
+  "mdse": "2.2",
+  "kind": "Design",
+  "id": "DESIGN",
+  "name": "Reconciliation engine design",
+  "status": "approved",
+  "createdAt": "2026-08-11",
+  "updatedAt": "2026-08-11",
+  "workItem": "WI-reconciliation-engine",
+  "requirements": ["REQ-01", "REQ-02", "REQ-03", "REQ-04", "REQ-05"],
+  "decisions": ["DEC-01", "DEC-02", "DEC-03", "DEC-04"],
+  "components": [
+    {
+      "name": "CanonicalModel",
+      "responsibility": "The pure data types the rest of the system speaks in — extended here with IncomingTransaction, the identity-bearing shape for a not-yet-imported record.",
+      "state": "modified",
+      "path": "src/pfti/model.py"
+    },
+    {
+      "name": "Reconciler",
+      "responsibility": "Classifies each incoming transaction against the workbook model as new, known-unchanged or changed, and reports within-batch identity collisions without resolving them. Pure — no I/O.",
+      "state": "new",
+      "path": "src/pfti/reconcile.py",
+      "dependsOn": ["CanonicalModel", "TransactionIdentity"]
+    }
+  ],
+  "dataFlows": [
+    {
+      "name": "Reconcile a batch",
+      "steps": [
+        "assign_batch_identities(raw incoming rows) assigns each an identity, grouping within-batch collisions",
+        "Non-colliding incoming transactions pass to reconcile(workbook_model, batch)",
+        "reconcile() classifies each as new, known-unchanged, or changed",
+        "ReconciliationResult returned; collisions carried alongside, never classified"
+      ]
+    }
+  ],
+  "dataModels": [
+    {
+      "name": "IncomingTransaction",
+      "description": "A not-yet-imported transaction, identity-bearing but with no worksheet position (DEC-01).",
+      "fields": [
+        { "name": "date", "type": "datetime.date" },
+        { "name": "amount", "type": "decimal.Decimal" },
+        { "name": "details", "type": "str" },
+        { "name": "account", "type": "str | None" },
+        { "name": "budget_type", "type": "str | None" },
+        { "name": "budget_position", "type": "str | None" },
+        { "name": "importer_id", "type": "str | None" },
+        { "name": "identity", "type": "str", "constraints": ["the importer_id verbatim, or 'd-' + blake2b-128 digest, via MS-01's derive_identity"] },
+        { "name": "identity_source", "type": "Literal['importer-id', 'derived']" }
+      ]
+    },
+    {
+      "name": "BatchCollision",
+      "description": "Two or more incoming transactions in one batch that derive the same identity (REQ-05).",
+      "fields": [
+        { "name": "identity", "type": "str" },
+        { "name": "transactions", "type": "list[IncomingTransaction]", "constraints": ["length >= 2"] }
+      ]
+    },
+    {
+      "name": "ChangedTransaction",
+      "description": "A pairing of an incoming transaction with the existing workbook row it updates (REQ-03).",
+      "fields": [
+        { "name": "incoming", "type": "IncomingTransaction" },
+        { "name": "existing", "type": "Transaction", "constraints": ["the matched workbook row, carrying the row number a later write targets"] },
+        { "name": "changed_fields", "type": "list[str]", "constraints": ["names drawn from the six user-entered fields; at least one entry"] }
+      ]
+    },
+    {
+      "name": "ReconciliationResult",
+      "description": "The classification of one incoming batch against the workbook.",
+      "fields": [
+        { "name": "new", "type": "list[IncomingTransaction]" },
+        { "name": "known", "type": "list[IncomingTransaction]" },
+        { "name": "changed", "type": "list[ChangedTransaction]" },
+        { "name": "collisions", "type": "list[BatchCollision]", "constraints": ["carried through from assign_batch_identities, never classified"] }
+      ]
+    }
+  ],
+  "internalInterfaces": [
+    {
+      "signature": "assign_batch_identities(raw_rows) -> tuple[list[IncomingTransaction], list[BatchCollision]]",
+      "purpose": "Assigns an identity to every incoming row and groups within-batch collisions before classification ever sees them (DEC-03)",
+      "pre": ["rows already parsed into their canonical field types"],
+      "post": [
+        "a row with a non-empty importer ID takes that ID as identity (mirrors MS-01's assign_identities)",
+        "a row with no importer ID derives its identity via MS-01's derive_identity, over the same four normalised fields",
+        "two rows sharing an identity are grouped into a BatchCollision and excluded from the returned transaction list (REQ-05 AC-01)"
+      ]
+    },
+    {
+      "signature": "reconcile(workbook: WorkbookModel, batch: list[IncomingTransaction]) -> ReconciliationResult",
+      "purpose": "Classifies each non-colliding incoming transaction against what the workbook already contains",
+      "pre": ["batch already produced by assign_batch_identities — no colliding record is present (DEC-03)"],
+      "post": [
+        "an incoming transaction whose identity matches no workbook transaction classifies as new (REQ-01)",
+        "an incoming transaction matching a workbook transaction with all six user-entered fields equal (DEC-02's normalisation for Details) classifies as known-unchanged (REQ-02)",
+        "an incoming transaction sharing an importer ID with a workbook transaction and differing in at least one of the six fields classifies as changed, paired with the matched existing row (REQ-03)",
+        "an incoming transaction with a derived (non-importer-ID) identity that differs at all classifies as new, never as changed (REQ-04)",
+        "the workbook identity index is built first-occurrence-wins over any pre-existing workbook-side collision (DEC-04)"
+      ]
+    }
+  ]
+}

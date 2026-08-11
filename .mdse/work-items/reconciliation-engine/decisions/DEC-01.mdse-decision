@@ -1,0 +1,23 @@
+{
+  "mdse": "2.2",
+  "kind": "Decision",
+  "id": "DEC-01",
+  "name": "A dedicated IncomingTransaction type, not MS-01's row-coupled Transaction",
+  "status": "accepted",
+  "createdAt": "2026-08-11",
+  "updatedAt": "2026-08-11",
+  "workItem": "WI-reconciliation-engine",
+  "requirements": ["REQ-01", "REQ-02", "REQ-03", "REQ-04", "REQ-05"],
+  "context": "MS-01's Transaction dataclass carries a required row field — the worksheet row number every ReadIssue is anchored to. An incoming batch has no worksheet position yet; it hasn't been imported. Reconciliation needs a type for records that aren't in the workbook.",
+  "chosen": "Add IncomingTransaction to the canonical model: date, amount, details, account, budget_type, budget_position, importer_id, identity, identity_source — the same identity-bearing fields as Transaction, minus row and incomplete_identity_inputs, neither of which mean anything before a row exists.",
+  "rationale": "Keeps Transaction's row invariant meaningful (it always names a real worksheet position) instead of weakening it to Optional for a case MS-01 never needed. The two types share every field that matters for reconciliation and identity derivation still reuses MS-01's derive_identity directly.",
+  "rejected": [
+    { "alternative": "Reuse Transaction with a placeholder row (e.g. 0)", "reason": "A row of 0 or -1 looks like data, not like 'not yet imported' — the next reader of a Transaction has no way to tell a real anchored row from a fabricated one." },
+    { "alternative": "Make Transaction.row Optional", "reason": "Weakens a working invariant across all of MS-01's existing code (every ReadIssue anchors to a row) for the sake of a use case MS-01 itself never has." }
+  ],
+  "consequences": [
+    "Two structurally similar but distinct types exist (Transaction, IncomingTransaction) — a field added to one's identity-bearing shape should be considered for the other.",
+    "assign_batch_identities (this work item) is a new function, not a reuse of MS-01's row-coupled assign_identities, though both build on the same derive_identity primitive."
+  ],
+  "decidedBy": "agent"
+}
