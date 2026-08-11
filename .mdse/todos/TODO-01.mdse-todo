@@ -7,5 +7,29 @@
   "createdAt": "2026-08-11",
   "updatedAt": "2026-08-11",
   "category": "feature",
-  "description": "A nice UI/wizard for running the importer: track progress of a run, preview imports before they're written, and monitor/add/remove configured sources."
+  "description": "A nice UI/wizard for running the importer: track progress of a run, preview imports before they're written, and monitor/add/remove configured sources.",
+  "originalStatement": "A nice UI/wizard for running the importer: track progress of a run, preview imports before they're written, and monitor/add/remove configured sources.",
+  "intendedOutcome": "A local, browser-based UI becomes the primary way to interact with the importer: a user can trigger a run, watch its progress live, preview the exact changes an import would make before anything is written, and view, add and remove configured sources — without using the CLI.",
+  "elaborationContext": "Driven by Product's own stated need for 'automation that is transparent rather than opaque' and the target user's pain point of manual review across many accounts. Absorbs the existing Roadmap backlog entry 'Local web UI for source setup and import review' (medium priority) — that entry should be removed/merged into this todo when Roadmap is next touched.",
+  "scope": [
+    "Trigger an import run",
+    "Live progress display while a run executes",
+    "Preview of the proposed changes before anything is written",
+    "View, add and remove configured sources"
+  ],
+  "exclusions": [
+    "Workbook editing beyond what the importer itself performs",
+    "Remote or hosted access — local-only, matching the project's local-first stance",
+    "Budgeting, analytics or reporting features (Product non-goal)",
+    "Multi-user support (Product non-goal)"
+  ],
+  "assumptions": [
+    "This UI's usefulness is entirely gated by backend capability that doesn't exist yet — the Reconciler (MS-02), dry-run writes (MS-03), SourceRegistry (MS-04) and Scheduler (MS-05) — so it is sequenced after those milestones land rather than built against stubs."
+  ],
+  "relatedModel": ["ARCH", "ROADMAP"],
+  "openQuestions": [
+    { "question": "Should the local web UI run as a server the user starts manually (e.g. `pfti serve`), or auto-launch as part of running an import?", "blocking": false }
+  ],
+  "readiness": "ready",
+  "elaboratedAt": "2026-08-11"
 }
