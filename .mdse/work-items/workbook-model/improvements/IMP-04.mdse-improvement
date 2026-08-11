@@ -1,0 +1,20 @@
+{
+  "mdse": "2.2",
+  "kind": "Improvement",
+  "id": "IMP-04",
+  "name": "Let Baseline.instances[].ref resolve the project-level singleton kinds",
+  "status": "applied",
+  "createdAt": "2026-08-11",
+  "updatedAt": "2026-08-11",
+  "workItem": "WI-workbook-model",
+  "type": "process",
+  "step": "cross-step",
+  "targetFile": "bin/mdse_validate.py",
+  "finding": "resolve_any_ref(), the resolver Baseline.instances[].ref (and Change.affected[]) uses, could not resolve Overview, Product, Architecture or Roadmap — the four project-level singleton kinds — even though they resolve everywhere else in the model. A Baseline could therefore never reference the reconciled project-level state directly.",
+  "evidence": [
+    "Drawing BL-01 for this work item hit 'R-11: OVERVIEW does not resolve to any instance in the model' (and identically for PRODUCT, ARCH, ROADMAP), forcing BL-01's scope to be narrowed to exclude the just-reconciled project-level instances."
+  ],
+  "proposal": "Add direct resolution of the four singleton kinds to resolve_any_ref, since they are deliberately excluded from the generic by_kind id index (PROJECT_INDEXED_KINDS = PROJECT_SCOPE_KINDS - PROJECT_SINGLETONS) and so cannot be reached through model.find().",
+  "diff": "@@ bin/mdse_validate.py @@ def resolve_any_ref(model, ref, home_slug=None):\n     for kind in (\"WorkItem\", \"Workspace\", \"Todo\", \"Actor\", \"Interface\", \"SystemElement\", \"Baseline\", \"Change\",\n                  \"Risk\", \"Issue\", \"Assumption\", \"Validation\"):\n         found = model.find(kind, ref, \"\")\n         if found is not None:\n             return found\n+    # Project-level singletons (Overview, Product, Architecture, Roadmap) are\n+    # deliberately absent from by_kind — there is at most one of each, so\n+    # id-indexing them for lookup elsewhere would be pointless. Resolve them\n+    # directly against their fixed ids instead of through model.find().\n+    for inst in model.instances:\n+        if inst.kind in (\"Overview\", \"Product\", \"Architecture\", \"Roadmap\") and inst.data.get(\"id\") == ref:\n+            return inst\n     if \"/\" in ref:",
+  "appliedAt": "2026-08-11"
+}

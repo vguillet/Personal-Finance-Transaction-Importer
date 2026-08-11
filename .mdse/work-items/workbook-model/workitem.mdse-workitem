@@ -98,5 +98,11 @@
   "testingRationale": "TDD for the identity derivation and the workbook reader, where the expected output is precise and the cost of being wrong is duplicated financial records. Test-after for configuration loading and CLI glue.",
   "verifications": [
     "VER-01"
+  ],
+  "improvements": [
+    "IMP-01",
+    "IMP-02",
+    "IMP-03",
+    "IMP-04"
   ]
 }

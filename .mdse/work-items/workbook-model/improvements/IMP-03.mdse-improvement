@@ -1,0 +1,23 @@
+{
+  "mdse": "2.2",
+  "kind": "Improvement",
+  "id": "IMP-03",
+  "name": "Flag Method commands that under-select relative to their claimed coverage",
+  "status": "applied",
+  "createdAt": "2026-08-11",
+  "updatedAt": "2026-08-11",
+  "workItem": "WI-workbook-model",
+  "verification": "VER-01",
+  "type": "instruction",
+  "step": "verify",
+  "targetFile": "instructions/verify.md",
+  "finding": "Three verification-class Methods (VM-05, VM-06, VM-07) declared a command that did not actually select every test covering the requirement's acceptance criteria — VM-05's 'pytest tests/test_backup.py' missed the REQ-05 AC-02 test (it lives in test_id_column.py), and VM-06/VM-07's '-k account'/'-k budget' substring filters each missed one acceptance-criterion test whose name didn't happen to contain that word. The behavior was genuinely tested and passing in all three cases, but running only the Method's own declared command would have understated coverage, and nothing in the verify step checked for this.",
+  "evidence": [
+    "VER-01.warnings[1] — VM-05's command does not select the test covering REQ-05 AC-02",
+    "VER-01.warnings[2] — VM-06's command does not select the test covering REQ-06 AC-03",
+    "VER-01.warnings[3] — VM-07's command does not select the test covering REQ-07 AC-01"
+  ],
+  "proposal": "Add a check to instructions/verify.md's 'Acceptance criteria coverage' section: when a covering test exists but the Method's own command would not select it, record covered: true with a note and add a warning naming the Method.",
+  "diff": "@@ instructions/verify.md @@ ### 2. Acceptance criteria coverage\n For each requirement's acceptance criteria, determine whether a method covers the scenario. Uncovered → the criterion is `covered: false`. Covered but failing → record what failed.\n+\n+If the covering test exists but the Method's own declared `command` would not select it (a `-k` substring filter that doesn't match the test's name, a narrower file list than the test actually lives in), record `covered: true` with a `note`, and add a warning naming the Method — running only the Method's own command would understate coverage.",
+  "appliedAt": "2026-08-11"
+}
