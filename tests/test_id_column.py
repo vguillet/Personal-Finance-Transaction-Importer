@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 import stat
 import warnings
 
@@ -11,6 +12,8 @@ import pytest
 from pfti.cli import EXIT_OK, EXIT_WRITE_FAILED, main
 from pfti.errors import WorkbookNotWritable
 from pfti.workbook.writer.id_column import COLUMN_NAME, has_id_column, provision_id_column
+
+from conftest import DEMO_WORKBOOK
 
 
 def _open(path):
@@ -161,6 +164,27 @@ def test_an_unwritable_workbook_takes_no_backup(demo_workbook, tmp_path):
             provision_id_column(demo_workbook, backup_dir)
     finally:
         demo_workbook.chmod(stat.S_IWRITE | stat.S_IREAD)
+
+    assert not backup_dir.exists()
+
+
+def test_a_writable_workbook_in_an_unwritable_directory_raises_workbook_not_writable(tmp_path):
+    """The atomic-replace step needs a same-filesystem temp file next to the
+    workbook (os.replace), so a read-only directory blocks the write even
+    though the workbook file itself is writable — this must not surface as a
+    raw PermissionError from tempfile.mkstemp."""
+    directory = tmp_path / "readonly"
+    directory.mkdir()
+    workbook = directory / "demo.xlsx"
+    shutil.copyfile(DEMO_WORKBOOK, workbook)
+    backup_dir = tmp_path / "backups"
+
+    directory.chmod(stat.S_IREAD | stat.S_IEXEC)
+    try:
+        with pytest.raises(WorkbookNotWritable):
+            provision_id_column(workbook, backup_dir)
+    finally:
+        directory.chmod(stat.S_IWRITE | stat.S_IREAD | stat.S_IEXEC)
 
     assert not backup_dir.exists()
 

@@ -68,14 +68,17 @@ def provision_id_column(path: Path, backup_dir: Path) -> ProvisionResult:
     if has_id_column(path):
         return ProvisionResult(path=path, added=False, backup_path=None)
 
-    if not os.access(path, os.W_OK):
+    if not os.access(path, os.W_OK) or not os.access(path.parent, os.W_OK):
         raise WorkbookNotWritable(f"Workbook is not writable: {path}")
 
     backup_path = create_backup(path, backup_dir)
 
     sheet_part, table_part = locate_parts(path, TRANSACTIONS_SHEET, TRANSACTIONS_TABLE)
 
-    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    except OSError as error:
+        raise WorkbookNotWritable(f"Workbook is not writable: {path} ({error})") from error
     os.close(fd)
     tmp_path = Path(tmp_name)
     try:
