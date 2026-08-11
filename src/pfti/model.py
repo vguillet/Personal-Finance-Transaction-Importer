@@ -39,6 +39,24 @@ class Transaction:
 
 
 @dataclass(frozen=True)
+class IncomingTransaction:
+    """A not-yet-imported transaction — identity-bearing, but with no worksheet
+    position (DEC-01, WI-reconciliation-engine). Reconciliation classifies these
+    against the workbook's Transactions.
+    """
+
+    date: datetime.date
+    amount: decimal.Decimal
+    details: str
+    account: str | None
+    budget_type: BudgetType | None
+    budget_position: str | None
+    importer_id: str | None
+    identity: str
+    identity_source: IdentitySource
+
+
+@dataclass(frozen=True)
 class Account:
     name: str
     category: str
