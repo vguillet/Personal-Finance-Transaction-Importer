@@ -1,0 +1,21 @@
+{
+  "mdse": "2.2",
+  "kind": "Method",
+  "id": "VM-05",
+  "name": "End-to-end classification integration test",
+  "status": "draft",
+  "createdAt": "2026-08-11",
+  "updatedAt": "2026-08-11",
+  "workItem": "WI-csv-source-end-to-end",
+  "class": "verification",
+  "method": "test",
+  "automated": true,
+  "requirements": ["REQ-05"],
+  "command": "pytest tests/csv_source/test_classification_integration.py",
+  "passCriteria": [
+    { "id": "PC-01", "statement": "An 80%-overlapping CSV batch classifies exactly the 20% new records as new" },
+    { "id": "PC-02", "statement": "Within-batch identity collisions are reported as collisions, never silently classified" },
+    { "id": "PC-03", "statement": "A transaction identical to an existing workbook row classifies as known-unchanged" }
+  ],
+  "evidenceKind": "test-output"
+}

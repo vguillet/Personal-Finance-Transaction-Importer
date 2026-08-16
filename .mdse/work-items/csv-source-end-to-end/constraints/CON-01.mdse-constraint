@@ -1,0 +1,13 @@
+{
+  "mdse": "2.2",
+  "kind": "Constraint",
+  "id": "CON-01",
+  "name": "One manually-downloaded CSV source, full pipeline",
+  "status": "active",
+  "createdAt": "2026-08-11",
+  "updatedAt": "2026-08-11",
+  "workItem": "WI-csv-source-end-to-end",
+  "type": "in-scope",
+  "statement": "CSV ingestion for one manually-downloaded Mediobanca Premiere export, taken all the way through ingest, normalise, reconcile, backup, dry-run, write and report.",
+  "reason": "Directly delivers MS-03 and US-01 through US-04 -- proving the pipeline architecture end-to-end for the first time."
+}

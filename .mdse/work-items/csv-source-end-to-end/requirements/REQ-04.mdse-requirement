@@ -1,0 +1,39 @@
+{
+  "mdse": "2.2",
+  "kind": "Requirement",
+  "id": "REQ-04",
+  "name": "Leave Budget Type/Position blank and flag for review",
+  "status": "draft",
+  "createdAt": "2026-08-11",
+  "updatedAt": "2026-08-11",
+  "workItem": "WI-csv-source-end-to-end",
+  "keyword": "SHALL",
+  "statement": "The importer SHALL leave Budget Type and Budget Position blank on write for newly imported transactions, and SHALL list every such transaction in the ImportReport as needing attention.",
+  "rationale": "A CSV export carries no budget classification, and guessing it risks silently miscategorising real financial data. Rule-based auto-classification is deferred to MS-08.",
+  "priority": "must",
+  "userStories": ["US-01", "US-04"],
+  "acceptanceCriteria": [
+    {
+      "id": "AC-01",
+      "kind": "happy-path",
+      "given": "a newly written transaction",
+      "when": "the row is written",
+      "then": "Budget Type and Budget Position SHALL be empty"
+    },
+    {
+      "id": "AC-02",
+      "kind": "happy-path",
+      "given": "a newly written transaction",
+      "when": "the ImportReport is produced",
+      "then": "it SHALL list that transaction under needs-attention"
+    },
+    {
+      "id": "AC-03",
+      "kind": "edge-case",
+      "given": "a changed transaction that already had Budget Type/Position values set by the user in the workbook",
+      "when": "it is written as an update",
+      "then": "the existing Budget Type/Position values SHALL be preserved, not overwritten with blank"
+    }
+  ],
+  "verifiedBy": ["VM-04"]
+}

@@ -1,0 +1,39 @@
+{
+  "mdse": "2.2",
+  "kind": "Requirement",
+  "id": "REQ-05",
+  "name": "Classify transactions before any write is proposed",
+  "status": "draft",
+  "createdAt": "2026-08-11",
+  "updatedAt": "2026-08-11",
+  "workItem": "WI-csv-source-end-to-end",
+  "keyword": "SHALL",
+  "statement": "The importer SHALL classify every ingested transaction as new, known-unchanged, or changed via the existing Reconciler before any write is proposed.",
+  "rationale": "Reuses WI-reconciliation-engine's proven classification logic rather than introducing new logic; this work item's job is wiring, not re-deriving classification.",
+  "priority": "must",
+  "userStories": ["US-01"],
+  "acceptanceCriteria": [
+    {
+      "id": "AC-01",
+      "kind": "happy-path",
+      "given": "an incoming batch overlapping 80% with existing workbook data",
+      "when": "it is classified",
+      "then": "exactly the 20% new records SHALL be marked new"
+    },
+    {
+      "id": "AC-02",
+      "kind": "failure-path",
+      "given": "within-batch identity collisions in the ingested CSV",
+      "when": "the batch is classified",
+      "then": "those transactions SHALL be reported as collisions and SHALL NOT be silently classified"
+    },
+    {
+      "id": "AC-03",
+      "kind": "edge-case",
+      "given": "an incoming transaction identical to one already in the workbook",
+      "when": "it is classified",
+      "then": "it SHALL be marked known-unchanged, not new"
+    }
+  ],
+  "verifiedBy": ["VM-05"]
+}

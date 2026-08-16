@@ -11,7 +11,8 @@
   "root": ".",
   "workItems": [
     "WI-workbook-model",
-    "WI-reconciliation-engine"
+    "WI-reconciliation-engine",
+    "WI-csv-source-end-to-end"
   ],
   "workspaces": [],
   "todos": [

@@ -1,0 +1,39 @@
+{
+  "mdse": "2.2",
+  "kind": "Requirement",
+  "id": "REQ-10",
+  "name": "Reject unparseable CSV rows loudly",
+  "status": "draft",
+  "createdAt": "2026-08-11",
+  "updatedAt": "2026-08-11",
+  "workItem": "WI-csv-source-end-to-end",
+  "keyword": "SHALL",
+  "statement": "The importer SHALL reject a CSV row it cannot parse by naming the row and the reason, rather than silently skipping or coercing it.",
+  "rationale": "Silently dropping or miscoercing a row is the single worst failure mode for a finance tool -- it produces a workbook that looks complete but is not.",
+  "priority": "must",
+  "userStories": ["US-01"],
+  "acceptanceCriteria": [
+    {
+      "id": "AC-01",
+      "kind": "happy-path",
+      "given": "a CSV row with a non-numeric amount",
+      "when": "it is parsed",
+      "then": "the importer SHALL name the row number and the reason, and SHALL exclude it from the transactions used for reconciliation"
+    },
+    {
+      "id": "AC-02",
+      "kind": "failure-path",
+      "given": "the entire CSV is malformed, with the wrong number of columns throughout",
+      "when": "it is parsed",
+      "then": "the importer SHALL abort naming the problem, rather than proceeding with a mostly-empty batch"
+    },
+    {
+      "id": "AC-03",
+      "kind": "edge-case",
+      "given": "exactly one bad row among many good rows",
+      "when": "the CSV is parsed",
+      "then": "the good rows SHALL still be processed normally, with the bad row reported separately"
+    }
+  ],
+  "verifiedBy": ["VM-10"]
+}

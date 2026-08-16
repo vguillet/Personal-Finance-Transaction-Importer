@@ -1,0 +1,13 @@
+{
+  "mdse": "2.2",
+  "kind": "Constraint",
+  "id": "CON-05",
+  "name": "No cross-source identity matching",
+  "status": "active",
+  "createdAt": "2026-08-11",
+  "updatedAt": "2026-08-11",
+  "workItem": "WI-csv-source-end-to-end",
+  "type": "out-of-scope",
+  "statement": "Recognising that two different sources or retrieval methods refer to the same underlying financial record is out of scope.",
+  "reason": "Deferred to MS-07 (Cross-source identity); this work item involves exactly one source, so there is nothing to cross-match yet."
+}

@@ -1,0 +1,32 @@
+{
+  "mdse": "2.2",
+  "kind": "Requirement",
+  "id": "REQ-07",
+  "name": "Backup precedes every real write",
+  "status": "draft",
+  "createdAt": "2026-08-11",
+  "updatedAt": "2026-08-11",
+  "workItem": "WI-csv-source-end-to-end",
+  "keyword": "SHALL",
+  "statement": "The importer SHALL create a workbook backup immediately before any real write, and SHALL abort the write if the backup cannot be created.",
+  "rationale": "NEED-08; mirrors the pattern IdColumnProvisioner already established -- a write that could corrupt the workbook must never proceed without a way back.",
+  "priority": "must",
+  "userStories": ["US-03"],
+  "acceptanceCriteria": [
+    {
+      "id": "AC-01",
+      "kind": "happy-path",
+      "given": "a real (non-dry-run) write with new or changed rows",
+      "when": "the write proceeds",
+      "then": "a timestamped backup SHALL exist before the workbook file is modified"
+    },
+    {
+      "id": "AC-02",
+      "kind": "failure-path",
+      "given": "backup creation fails, for example due to a full disk or insufficient permissions",
+      "when": "a real write is attempted",
+      "then": "the write SHALL be aborted and the workbook SHALL remain untouched"
+    }
+  ],
+  "verifiedBy": ["VM-07"]
+}

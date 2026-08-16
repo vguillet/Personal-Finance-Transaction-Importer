@@ -1,0 +1,14 @@
+{
+  "mdse": "2.2",
+  "kind": "Constraint",
+  "id": "CON-10",
+  "name": "No write mechanism other than OoxmlPackageEditor",
+  "status": "active",
+  "createdAt": "2026-08-11",
+  "updatedAt": "2026-08-11",
+  "workItem": "WI-csv-source-end-to-end",
+  "type": "prohibition",
+  "statement": "The importer SHALL NOT write to the workbook via any mechanism other than OoxmlPackageEditor.",
+  "reason": "DEC-01 (WI-workbook-model) established that openpyxl.save() drops parts it cannot represent -- a second write mechanism reintroduces exactly the corruption risk DEC-01 eliminated.",
+  "enforcement": "Code review: WorkbookWriter SHALL depend on OoxmlPackageEditor, per Architecture.dependencyRules."
+}

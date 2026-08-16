@@ -24,16 +24,23 @@ contradiction rather than writing over it. An instance marked
 `"provenance": "onboarded"` was reconstructed from the codebase by `/mdse:onboard`
 rather than specified by a person — treat it as a reading to verify, not settled intent.
 
-**For a new work item of meaningful size:** follow the mdse workflow rather than
-freehanding it — `/mdse:requirements` → `/mdse:code-analysis` (optional) →
-`/mdse:design_and_taskify` → `/mdse:implement --task <N>` → `/mdse:verify` →
-`/mdse:reconcile`. Run `/mdse:help` for the full command reference.
+**All development in this repository MUST go through the mdse workflow:**
+`/mdse:requirements` → `/mdse:code-analysis` (optional) → `/mdse:design_and_taskify` →
+`/mdse:implement --task <N>` → `/mdse:verify` → `/mdse:reconcile`. Run `/mdse:help` for
+the full command reference. The only exception is a small, well-scoped edit to an
+existing work item — a bug fix, a copy change, a one-file tweak that changes no
+contract, requirement or architecture decision — which may be made directly, following
+the conventions already recorded for the relevant workspace at
+`.mdse/model/workspaces/`. When in doubt whether an edit qualifies, it doesn't — run it
+through the workflow.
 
 **Picking work back up after a break:** run `/mdse:resume` instead of manually
 re-running implement for each leftover task — it finds every pending or in-progress
 task and drives it through to verify and reconcile automatically.
 
 **Rules:**
+- Do not freehand development beyond a small, well-scoped edit (see above) — run it
+  through the mdse workflow instead of writing code or specs ad hoc.
 - Do not write prose documents into `.mdse/` — it holds typed instances only.
 - Do not delete an instance to remove it — set its `status` to `superseded`,
   `removed` or `abandoned` as its kind allows.
